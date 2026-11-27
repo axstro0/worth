@@ -445,7 +445,8 @@ function renderOverview(anim) {
     </div>`;
   }
   const hr = new Date().getHours();
-  const greet = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (state.name ? ', ' + esc(state.name.split(' ')[0]) : '');
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const greet = (isDark || hr >= 18 ? 'Good evening' : hr < 12 ? 'Good morning' : 'Good afternoon') + (state.name ? ', ' + esc(state.name.split(' ')[0]) : '');
   return `${nav(greet, eyeBtn())}<p class="subtitle">Here’s where your money stands today</p>
     <div class="hero ${anim ? '' : 'no-sheen'}">${OWL('hero-owl')}
       <div class="hero-top"><span class="hero-label">Total Net Worth</span>${eye}</div>
@@ -1225,6 +1226,7 @@ function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && darkMQ.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#080C0A' : '#EEF1EA'));
+  if ($('#v-overview')?.innerHTML) renderView('overview');
   requestAnimationFrame(() => drawChart(false));
 }
 darkMQ.addEventListener?.('change', () => { if ((state.theme || 'auto') === 'auto') applyTheme(); });
