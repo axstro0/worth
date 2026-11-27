@@ -1,0 +1,720 @@
+/* Worth — private net worth tracker.
+ * All data lives in this device's localStorage. No network requests are made
+ * (and the page's Content-Security-Policy forbids them: connect-src 'none'). */
+'use strict';
+
+/* ---------------- Icons ---------------- */
+const I = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const ICONS = {
+  overview: I('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'),
+  accounts: I('<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/>'),
+  assets: I('<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>'),
+  settings: I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  plus: I('<path d="M12 5v14M5 12h14"/>', 'stroke-width="2.4"'),
+  eye: I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  eyeoff: I('<path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/>'),
+  chev: '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>',
+  bank: I('<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/>'),
+  wallet: I('<path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v13H5a2 2 0 0 1-2-2V5"/><circle cx="16" cy="13.5" r="1.3" fill="currentColor"/>'),
+  cash: I('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>'),
+  trend: I('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+  card: I('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'),
+  loan: I('<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
+  home: I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'),
+  car: I('<path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0"/><path d="M3 17v-4l2-5h14l2 5v4"/><path d="M3 13h18"/>'),
+  stocks: I('<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6" rx=".5"/><rect x="12" y="7" width="3" height="10" rx=".5"/><rect x="17" y="4" width="3" height="13" rx=".5"/>'),
+  briefcase: I('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>'),
+  coin: I('<circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4h4.5a2 2 0 0 1 0 4h-4.5zM11 6.5V8M11 16v1.5M13 6.5V8M13 16v1.5"/>'),
+  gem: I('<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l4-6 4 6z"/>'),
+  box: I('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
+  globe: I('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
+  swap: I('<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'),
+  lock: I('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  download: I('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'),
+  upload: I('<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'),
+  trash: I('<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>'),
+  shield: I('<path d="M12 2l8 3v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z"/><path d="M9 12l2 2 4-4"/>'),
+  share: I('<path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
+};
+
+const TYPES = {
+  bank:       { label: 'Bank',        color: '#0A84FF', icon: 'bank' },
+  ewallet:    { label: 'E-Wallet',    color: '#32ADE6', icon: 'wallet' },
+  cash:       { label: 'Cash',        color: '#30B94D', icon: 'cash' },
+  investment: { label: 'Investment',  color: '#5E5CE6', icon: 'trend' },
+  credit:     { label: 'Credit Card', color: '#FF453A', icon: 'card', liability: true },
+  loan:       { label: 'Loan',        color: '#FF9F0A', icon: 'loan', liability: true },
+};
+const CATS = {
+  property:    { label: 'Property',    color: '#FF9F0A', icon: 'home' },
+  vehicle:     { label: 'Vehicle',     color: '#40C8E0', icon: 'car' },
+  stocks:      { label: 'Stocks',      color: '#5E5CE6', icon: 'stocks' },
+  business:    { label: 'Business',    color: '#BF5AF2', icon: 'briefcase' },
+  crypto:      { label: 'Crypto',      color: '#E8A400', icon: 'coin' },
+  collectible: { label: 'Collectible', color: '#FF375F', icon: 'gem' },
+  other:       { label: 'Other',       color: '#8E8E93', icon: 'box' },
+};
+const NAME_HINTS = {
+  bank: 'e.g. BDO Savings', ewallet: 'e.g. GCash', cash: 'e.g. Wallet', investment: 'e.g. MP2 Savings',
+  credit: 'e.g. BPI Visa', loan: 'e.g. Car Loan',
+  property: 'e.g. Condo in Makati', vehicle: 'e.g. Toyota Vios 2021', stocks: 'e.g. Jollibee (JFC) shares',
+  business: 'e.g. 20% of ABC Corp.', crypto: 'e.g. Bitcoin', collectible: 'e.g. Rolex Submariner', other: 'e.g. Equipment',
+};
+
+/* ---------------- Store ---------------- */
+const KEY = 'worth.v1';
+const defaults = () => ({
+  version: 1, currency: 'PHP', usdRate: 58, hidden: false, accounts: [], assets: [], history: [], installDismissed: false,
+});
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return defaults();
+    const s = Object.assign(defaults(), JSON.parse(raw));
+    if (!Array.isArray(s.accounts)) s.accounts = [];
+    if (!Array.isArray(s.assets)) s.assets = [];
+    if (!Array.isArray(s.history)) s.history = [];
+    return s;
+  } catch { return defaults(); }
+}
+let state = load();
+function save() {
+  snapshot();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch { toast('Could not save — storage is full or blocked'); }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------------- Money ---------------- */
+const SYM = { PHP: '₱', USD: '$' };
+const toPHP = (amt, cur) => cur === 'USD' ? amt * state.usdRate : amt;
+const toDisplay = (php) => state.currency === 'USD' ? php / state.usdRate : php;
+const fmtCache = {};
+function fmtIn(amount, cur, { compact = false, sign = false } = {}) {
+  const k = cur + compact + sign;
+  const f = fmtCache[k] || (fmtCache[k] = new Intl.NumberFormat(cur === 'PHP' ? 'en-PH' : 'en-US', {
+    style: 'currency', currency: cur, notation: compact ? 'compact' : 'standard',
+    minimumFractionDigits: compact ? 0 : 2, maximumFractionDigits: compact ? 1 : 2,
+    signDisplay: sign ? 'exceptZero' : 'auto',
+  }));
+  return f.format(amount);
+}
+const money = (php, opts) => state.hidden ? SYM[state.currency] + ' ••••••' : fmtIn(toDisplay(php), state.currency, opts);
+const moneyRaw = (amt, cur) => state.hidden ? SYM[cur] + ' ••••' : fmtIn(amt, cur);
+
+function totals() {
+  const t = { liquid: 0, invest: 0, liab: 0, assets: 0, excluded: 0, excludedCount: 0, byCat: {} };
+  for (const a of state.accounts) {
+    const v = toPHP(+a.balance || 0, a.currency);
+    if (TYPES[a.type]?.liability) t.liab += v;
+    else if (a.type === 'investment') t.invest += v;
+    else t.liquid += v;
+  }
+  for (const a of state.assets) {
+    const v = toPHP(+a.value || 0, a.currency);
+    if (a.include) { t.assets += v; t.byCat[a.category] = (t.byCat[a.category] || 0) + v; }
+    else { t.excluded += v; t.excludedCount++; }
+  }
+  t.gross = t.liquid + t.invest + t.assets;
+  t.net = t.gross - t.liab;
+  return t;
+}
+
+/* history: one point per day, stored in PHP */
+const dayKey = (d = new Date()) => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 10); };
+function snapshot() {
+  const today = dayKey(), net = Math.round(totals().net * 100) / 100;
+  const last = state.history[state.history.length - 1];
+  if (last && last.d === today) last.v = net;
+  else if (state.accounts.length || state.assets.length || state.history.length) state.history.push({ d: today, v: net });
+  if (state.history.length > 2000) state.history = state.history.slice(-2000);
+}
+
+/* ---------------- Helpers ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const parseAmt = (s) => { const n = parseFloat(String(s).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+let toastT;
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
+}
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+/* ---------------- Tabs & views ---------------- */
+const TABS = [
+  { id: 'overview', label: 'Overview', render: renderOverview },
+  { id: 'accounts', label: 'Accounts', render: renderAccounts },
+  { id: 'assets', label: 'Assets', render: renderAssets },
+  { id: 'settings', label: 'Settings', render: renderSettings },
+];
+let current = (() => { try { return localStorage.getItem('worth.tab') || 'overview'; } catch { return 'overview'; } })();
+if (!TABS.find(t => t.id === current)) current = 'overview';
+const animate = new Set(TABS.map(t => t.id)); // views that should play entrance animations on next render
+
+function buildShell() {
+  $('#views').innerHTML = TABS.map(t => `<div class="view" id="v-${t.id}"></div>`).join('');
+  $('#tabbar').innerHTML = TABS.map(t => `<button class="tab" data-tab="${t.id}">${ICONS[t.id]}<span>${t.label}</span></button>`).join('');
+  for (const t of TABS) {
+    const v = $('#v-' + t.id);
+    v.addEventListener('scroll', () => v.classList.toggle('scrolled', v.scrollTop > 34), { passive: true });
+  }
+}
+function setTab(id) {
+  if (id === current) { const v = $('#v-' + id); v.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  current = id; try { localStorage.setItem('worth.tab', id); } catch {}
+  animate.add(id);
+  renderView(id);
+  applyTabs();
+}
+function applyTabs() {
+  const idx = TABS.findIndex(t => t.id === current);
+  TABS.forEach((t, i) => {
+    const v = $('#v-' + t.id);
+    v.classList.toggle('active', i === idx);
+    v.classList.toggle('left', i < idx);
+  });
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === current));
+}
+function renderView(id) {
+  const t = TABS.find(x => x.id === id); const v = $('#v-' + id);
+  const anim = animate.has(id); animate.delete(id);
+  v.innerHTML = t.render(anim);
+  v.classList.toggle('scrolled', v.scrollTop > 34);
+  if (id === 'overview') mountOverview(anim);
+  v.querySelectorAll('.seg').forEach(placeThumb);
+}
+function renderAll() { TABS.forEach(t => renderView(t.id)); }
+
+const nav = (title, right = '', left = '') => `
+  <header class="nav"><div class="nav-inner"><div>${left}</div><div>${right}</div></div><div class="nav-title">${title}</div></header>
+  <h1 class="large-title">${title}</h1>`;
+const addBtn = (action) => `<button class="nav-btn round" data-action="${action}" aria-label="Add">${ICONS.plus}</button>`;
+const segHTML = (name, options, value, cls = '') => `
+  <div class="seg ${cls}" data-seg="${name}">
+    <span class="thumb"></span>
+    ${options.map(([v, l]) => `<button type="button" data-val="${v}" class="${v === value ? 'on' : ''}">${l}</button>`).join('')}
+  </div>`;
+function placeThumb(seg) {
+  const btns = [...seg.querySelectorAll('button')]; const i = Math.max(0, btns.findIndex(b => b.classList.contains('on')));
+  const th = seg.querySelector('.thumb');
+  th.style.width = `calc((100% - 4px) / ${btns.length})`;
+  th.style.transform = `translateX(${i * 100}%)`;
+}
+
+/* ---------------- Overview ---------------- */
+let range = '1M';
+let shownNet = null; // for count-up animation
+function renderOverview(anim) {
+  const t = totals();
+  const empty = !state.accounts.length && !state.assets.length;
+  const eye = `<button class="hero-eye" data-action="toggle-hidden" aria-label="Hide balances">${state.hidden ? ICONS.eyeoff : ICONS.eye}</button>`;
+  const ch = changeOver(30);
+  const pill = ch ? `<span class="pill ${ch.diff >= 0 ? 'up' : 'down'}">${ch.diff >= 0 ? '▲' : '▼'} ${state.hidden ? '••' : Math.abs(ch.pct).toFixed(1) + '%'}</span><span class="hero-sub">${state.hidden ? '' : money(ch.diff, { sign: true })} · ${ch.label}</span>` : `<span class="hero-sub" style="margin:0">Updated today</span>`;
+  const install = (isIOS && !isStandalone && !state.installDismissed) ? `
+    <div class="banner">${ICONS.share}<div><b>Install Worth</b><br>Tap Share, then “Add to Home Screen”.</div><button class="x" data-action="dismiss-install" aria-label="Dismiss">×</button></div>` : '';
+
+  let body;
+  if (empty) {
+    body = `<div class="empty ${anim ? 'stagger' : ''}">
+      <div class="big-ico">${ICONS.overview}</div>
+      <h3>Track everything you own</h3>
+      <p>Add bank accounts, e-wallets, cards and loans — plus cars, property, stocks or business stakes.</p>
+      <button class="btn" data-action="add-account">${ICONS.plus.replace('<svg', '<svg width="18" height="18"')} Add Account</button>
+      <div style="height:10px"></div>
+      <button class="btn plain" data-action="add-asset">Add an Asset</button>
+    </div>`;
+  } else {
+    const groups = [];
+    if (t.liquid) groups.push({ label: 'Bank & Cash', color: '#0A84FF', v: t.liquid });
+    if (t.invest) groups.push({ label: 'Investments', color: '#5E5CE6', v: t.invest });
+    for (const [k, v] of Object.entries(t.byCat).sort((a, b) => b[1] - a[1])) if (v) groups.push({ label: CATS[k]?.label || k, color: CATS[k]?.color || '#8E8E93', v });
+    const pos = groups.filter(g => g.v > 0); const sum = pos.reduce((a, g) => a + g.v, 0) || 1;
+    body = `<div class="${anim ? 'stagger' : ''}">
+      <div class="section"><div class="card chart-card">
+        <div class="chart-head"><div class="big num" id="chartVal">${money(t.net)}</div><div class="small" id="chartLbl">Today</div></div>
+        <div class="chart" id="chart"></div>
+        ${segHTML('range', [['1W', '1W'], ['1M', '1M'], ['3M', '3M'], ['1Y', '1Y'], ['ALL', 'All']], range)}
+      </div></div>
+      <div class="section"><div class="section-head"><span>Breakdown</span></div>
+        <div class="card">
+          <div class="stack">${pos.map(g => `<span data-w="${(g.v / sum * 100).toFixed(2)}" style="background:${g.color}"></span>`).join('')}</div>
+          <div class="list legend">
+            ${groups.map(g => `<div class="row"><span class="dotc" style="background:${g.color}"></span><div class="main"><div class="t">${esc(g.label)}</div></div><div class="v num">${money(g.v)}<div class="s">${g.v > 0 ? (g.v / sum * 100).toFixed(1) + '%' : ''}</div></div></div>`).join('')}
+            ${t.liab ? `<div class="row"><span class="dotc" style="background:var(--red)"></span><div class="main"><div class="t">Liabilities</div></div><div class="v num neg">−${money(t.liab).replace('-', '')}</div></div>` : ''}
+          </div>
+        </div>
+        ${t.excludedCount ? `<div class="section-foot">${t.excludedCount} asset${t.excludedCount > 1 ? 's' : ''} worth ${money(t.excluded)} ${t.excludedCount > 1 ? 'are' : 'is'} not counted in net worth.</div>` : ''}
+      </div>
+      ${topList()}
+    </div>`;
+  }
+  return `${nav('Net Worth', addBtn('add-menu'))}
+    <div class="hero ${anim ? '' : 'no-sheen'}">
+      <div class="hero-top"><span class="hero-label">Total Net Worth</span>${eye}</div>
+      <div class="hero-value num" id="heroVal">${money(shownNet ?? t.net)}</div>
+      <div>${pill}</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="k">Assets</div><div class="n num">${money(t.gross)}</div></div>
+        <div class="hero-stat"><div class="k">Liabilities</div><div class="n num">${t.liab ? '−' + money(t.liab) : money(0)}</div></div>
+      </div>
+    </div>
+    ${install}${body}`;
+}
+function topList() {
+  const items = [
+    ...state.accounts.filter(a => !TYPES[a.type]?.liability).map(a => ({ kind: 'account', id: a.id, name: a.name, sub: TYPES[a.type]?.label, meta: TYPES[a.type], php: toPHP(+a.balance || 0, a.currency) })),
+    ...state.assets.filter(a => a.include).map(a => ({ kind: 'asset', id: a.id, name: a.name, sub: CATS[a.category]?.label, meta: CATS[a.category], php: toPHP(+a.value || 0, a.currency) })),
+  ].sort((a, b) => b.php - a.php).slice(0, 5);
+  if (!items.length) return '';
+  return `<div class="section"><div class="section-head"><span>Largest Holdings</span></div><div class="card list">
+    ${items.map(it => `<button class="row" data-action="edit-${it.kind}" data-id="${it.id}">
+      <span class="ico" style="background:${it.meta?.color}">${ICONS[it.meta?.icon] || ICONS.box}</span>
+      <div class="main"><div class="t">${esc(it.name)}</div><div class="s">${esc(it.sub)}</div></div>
+      <div class="v num">${money(it.php)}</div>${ICONS.chev}</button>`).join('')}
+  </div></div>`;
+}
+function changeOver(days) {
+  const h = state.history; if (h.length < 2) return null;
+  const now = h[h.length - 1];
+  const cutoff = dayKey(new Date(Date.now() - days * 864e5));
+  let base = h.find(p => p.d >= cutoff) || h[0];
+  if (base === now) base = h[h.length - 2];
+  const diff = now.v - base.v;
+  const pct = base.v ? diff / Math.abs(base.v) * 100 : 0;
+  const n = Math.round((new Date(now.d) - new Date(base.d)) / 864e5);
+  return { diff, pct, label: n <= 1 ? 'since yesterday' : `past ${n} days` };
+}
+function mountOverview(anim) {
+  const t = totals();
+  // count-up
+  const el = $('#heroVal');
+  if (el) {
+    const from = shownNet ?? (anim ? 0 : t.net), to = t.net;
+    el.classList.toggle('long', money(to).length > 14);
+    if (from !== to && !state.hidden) {
+      const start = performance.now(), dur = 900;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(2, -10 * p);
+        el.textContent = money(from + (to - from) * (p === 1 ? 1 : e));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    shownNet = to;
+  }
+  // breakdown bar
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('.stack span').forEach(s => s.style.width = s.dataset.w + '%');
+  }));
+  drawChart(anim);
+}
+
+/* ---------------- Chart ---------------- */
+function drawChart(anim) {
+  const box = $('#chart'); if (!box) return;
+  const days = { '1W': 7, '1M': 30, '3M': 91, '1Y': 365, ALL: 1e5 }[range];
+  const cutoff = dayKey(new Date(Date.now() - days * 864e5));
+  let pts = state.history.filter(p => p.d >= cutoff);
+  if (!pts.length) pts = state.history.slice(-1);
+  if (!pts.length) { box.innerHTML = ''; return; }
+  if (pts.length === 1) pts = [{ d: range === 'ALL' ? pts[0].d : cutoff, v: pts[0].v, synthetic: true }, pts[0]];
+
+  const W = box.clientWidth || 340, H = box.clientHeight || 170, padX = 16, padT = 14, padB = 14;
+  const t0 = +new Date(pts[0].d), t1 = +new Date(pts[pts.length - 1].d) || t0 + 1;
+  const vals = pts.map(p => toDisplay(p.v));
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 1e-9) { const pad = Math.abs(hi) * .05 || 1; lo -= pad; hi += pad; }
+  const X = (p) => padX + (t1 === t0 ? 0 : (+new Date(p.d) - t0) / (t1 - t0)) * (W - padX * 2);
+  const Y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+  const xy = pts.map((p, i) => [X(p), Y(vals[i])]);
+  let d = `M${xy[0][0]},${xy[0][1]}`;
+  for (let i = 1; i < xy.length; i++) {
+    const [x0, y0] = xy[i - 1], [x1, y1] = xy[i], mx = (x0 + x1) / 2;
+    d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+  }
+  const area = `${d} L${xy[xy.length - 1][0]},${H} L${xy[0][0]},${H} Z`;
+  const up = vals[vals.length - 1] >= vals[0];
+  const col = up ? 'var(--green)' : 'var(--red)';
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${up ? '#34C759' : '#FF3B30'}" stop-opacity=".28"/><stop offset="1" stop-color="${up ? '#34C759' : '#FF3B30'}" stop-opacity="0"/></linearGradient></defs>
+    <path class="area" d="${area}" fill="url(#ga)" ${anim ? '' : 'style="opacity:1;animation:none"'}/>
+    <path class="line" d="${d}" style="stroke:${col}"/>
+    <line class="cursor" x1="0" x2="0" y1="0" y2="${H}"/>
+    <circle class="dot" r="5" cx="0" cy="0" style="fill:${col}"/>
+  </svg>`;
+  const line = box.querySelector('.line');
+  if (anim) { const len = line.getTotalLength(); line.style.strokeDasharray = len; line.style.setProperty('--len', len); line.style.strokeDashoffset = len; line.classList.add('draw'); }
+
+  const real = pts.map((p, i) => ({ p, x: xy[i][0], y: xy[i][1], v: vals[i] })).filter(o => !o.p.synthetic);
+  const cur = box.querySelector('.cursor'), dot = box.querySelector('.dot');
+  const valEl = $('#chartVal'), lblEl = $('#chartLbl');
+  const reset = () => { box.classList.remove('scrub'); valEl.textContent = money(totals().net); lblEl.textContent = 'Today'; };
+  const move = (e) => {
+    const r = box.getBoundingClientRect(), x = e.clientX - r.left;
+    let best = real[0]; for (const o of real) if (Math.abs(o.x - x) < Math.abs(best.x - x)) best = o;
+    box.classList.add('scrub');
+    cur.setAttribute('x1', best.x); cur.setAttribute('x2', best.x);
+    dot.setAttribute('cx', best.x); dot.setAttribute('cy', best.y);
+    valEl.textContent = state.hidden ? money(0) : fmtIn(best.v, state.currency);
+    lblEl.textContent = new Date(best.p.d + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+  box.onpointerdown = (e) => { box.setPointerCapture(e.pointerId); move(e); };
+  box.onpointermove = (e) => { if (e.buttons || e.pointerType === 'touch') move(e); };
+  box.onpointerup = box.onpointercancel = box.onpointerleave = reset;
+}
+
+/* ---------------- Accounts ---------------- */
+function accountRow(a) {
+  const m = TYPES[a.type] || TYPES.bank, liab = m.liability;
+  const php = toPHP(+a.balance || 0, a.currency);
+  const primary = state.hidden ? moneyRaw(0, a.currency) : (liab ? '−' : '') + fmtIn(+a.balance || 0, a.currency);
+  const sub = [a.institution, a.currency !== state.currency && !state.hidden ? '≈ ' + money(php) : ''].filter(Boolean).join(' · ') || m.label;
+  return `<button class="row" data-action="edit-account" data-id="${a.id}">
+    <span class="ico" style="background:${m.color}">${ICONS[m.icon]}</span>
+    <div class="main"><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>
+    <div class="v num ${liab ? 'neg' : ''}">${primary}</div>${ICONS.chev}</button>`;
+}
+function renderAccounts(anim) {
+  if (!state.accounts.length) return `${nav('Accounts', addBtn('add-account'))}
+    <div class="empty ${anim ? 'stagger' : ''}"><div class="big-ico">${ICONS.accounts}</div><h3>No accounts yet</h3>
+    <p>Add as many bank accounts, e-wallets, cards and loans as you like. There’s no limit.</p>
+    <button class="btn" data-action="add-account">Add Account</button></div>`;
+  const t = totals();
+  const groups = Object.keys(TYPES).map(k => ({ k, m: TYPES[k], items: state.accounts.filter(a => a.type === k) })).filter(g => g.items.length);
+  return `${nav('Accounts', addBtn('add-account'))}
+    <div class="${anim ? 'stagger' : ''}">
+    <div class="section"><div class="card list">
+      <div class="row"><span class="ico" style="background:var(--green)">${ICONS.cash}</span><div class="main"><div class="t">Cash & Investments</div></div><div class="v num">${money(t.liquid + t.invest)}</div></div>
+      <div class="row"><span class="ico" style="background:var(--red)">${ICONS.card}</span><div class="main"><div class="t">Owed</div></div><div class="v num ${t.liab ? 'neg' : ''}">${t.liab ? '−' : ''}${money(t.liab)}</div></div>
+    </div></div>
+    ${groups.map(g => {
+      const sum = g.items.reduce((s, a) => s + toPHP(+a.balance || 0, a.currency), 0);
+      return `<div class="section"><div class="section-head"><span>${g.m.label}${g.items.length > 1 ? 's' : ''} · ${g.items.length}</span><span class="num">${g.m.liability ? '−' : ''}${money(sum)}</span></div>
+        <div class="card list">${g.items.map(accountRow).join('')}</div></div>`;
+    }).join('')}
+    <div class="section-foot" style="text-align:center;padding:16px">${state.accounts.length} account${state.accounts.length > 1 ? 's' : ''} · No limits</div>
+    </div>`;
+}
+
+/* ---------------- Assets ---------------- */
+function assetRow(a) {
+  const m = CATS[a.category] || CATS.other;
+  const php = toPHP(+a.value || 0, a.currency);
+  const sub = a.include ? (a.currency !== state.currency && !state.hidden ? `${m.label} · ≈ ${money(php)}` : m.label) : `${m.label} · Not in net worth`;
+  return `<div class="row ${a.include ? '' : 'excluded'}" data-action="edit-asset" data-id="${a.id}" role="button">
+    <span class="ico" style="background:${m.color}">${ICONS[m.icon]}</span>
+    <div class="main"><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>
+    <div class="v num">${state.hidden ? moneyRaw(0, a.currency) : fmtIn(+a.value || 0, a.currency, { compact: (+a.value || 0) >= 1e6 })}</div>
+    <button class="switch ${a.include ? 'on' : ''}" data-action="toggle-include" data-id="${a.id}" aria-label="Include in net worth" aria-pressed="${!!a.include}"></button>
+  </div>`;
+}
+function renderAssets(anim) {
+  if (!state.assets.length) return `${nav('Assets', addBtn('add-asset'))}
+    <div class="empty ${anim ? 'stagger' : ''}"><div class="big-ico">${ICONS.assets}</div><h3>Add things you own</h3>
+    <p>Cars, property, stocks, business stakes, crypto, collectibles — anything with value. Choose which ones count toward your net worth.</p>
+    <button class="btn" data-action="add-asset">Add Asset</button></div>`;
+  const t = totals();
+  const groups = Object.keys(CATS).map(k => ({ k, m: CATS[k], items: state.assets.filter(a => (CATS[a.category] ? a.category : 'other') === k) })).filter(g => g.items.length);
+  return `${nav('Assets', addBtn('add-asset'))}
+    <div class="${anim ? 'stagger' : ''}">
+    <div class="section"><div class="card list">
+      <div class="row"><span class="ico" style="background:var(--green)">${ICONS.shield}</span><div class="main"><div class="t">In net worth</div></div><div class="v num">${money(t.assets)}</div></div>
+      <div class="row excluded"><span class="ico" style="background:#8E8E93">${ICONS.eyeoff}</span><div class="main"><div class="t">Not counted</div></div><div class="v num">${money(t.excluded)}</div></div>
+    </div><div class="section-foot">Use the switch on each asset to include or exclude it from your net worth.</div></div>
+    ${groups.map(g => {
+      const inc = g.items.filter(a => a.include).reduce((s, a) => s + toPHP(+a.value || 0, a.currency), 0);
+      return `<div class="section"><div class="section-head"><span>${g.m.label} · ${g.items.length}</span><span class="num">${money(inc)}</span></div>
+        <div class="card list">${g.items.map(assetRow).join('')}</div></div>`;
+    }).join('')}
+    </div>`;
+}
+
+/* ---------------- Settings ---------------- */
+function renderSettings(anim) {
+  const sw = (on, action) => `<button class="switch ${on ? 'on' : ''}" data-action="${action}"></button>`;
+  return `${nav('Settings')}
+    <div class="${anim ? 'stagger' : ''}">
+    <div class="section"><div class="section-head"><span>Currency</span></div><div class="card">
+      <div class="set-row static"><span class="ico" style="background:#30B94D">${ICONS.globe}</span><span class="lbl">Display in</span>${segHTML('currency', [['PHP', '₱ PHP'], ['USD', '$ USD']], state.currency, 'in-form')}</div>
+      <div class="set-row static"><span class="ico" style="background:#0A84FF">${ICONS.swap}</span><span class="lbl">1 USD =</span><span class="val">₱</span><input class="rate num" id="rate" inputmode="decimal" value="${state.usdRate}" aria-label="Pesos per US dollar"></div>
+    </div><div class="section-foot">Set the exchange rate yourself — Worth never connects to the internet, so it can’t fetch live rates.</div></div>
+
+    <div class="section"><div class="section-head"><span>Privacy</span></div><div class="card">
+      <div class="set-row static"><span class="ico" style="background:#5E5CE6">${ICONS.eyeoff}</span><span class="lbl">Hide balances</span>${sw(state.hidden, 'toggle-hidden')}</div>
+      <div class="set-row static"><span class="ico" style="background:#34C759">${ICONS.lock}</span><span class="lbl">Stored on this device only</span></div>
+    </div><div class="section-foot">No accounts, no servers, no analytics. The app is blocked from making any network request.</div></div>
+
+    <div class="section"><div class="section-head"><span>Data</span></div><div class="card">
+      <button class="set-row" data-action="export"><span class="ico" style="background:#0A84FF">${ICONS.download}</span><span class="lbl">Export Backup</span>${ICONS.chev}</button>
+      <button class="set-row" data-action="import"><span class="ico" style="background:#FF9F0A">${ICONS.upload}</span><span class="lbl">Restore from Backup</span>${ICONS.chev}</button>
+      <button class="set-row red" data-action="erase"><span class="ico" style="background:#FF453A">${ICONS.trash}</span><span class="lbl">Erase All Data</span></button>
+    </div><div class="section-foot">Back up regularly. If you delete the app from your Home Screen, its data is deleted too.</div></div>
+
+    <div class="section-foot" style="text-align:center;padding:24px 16px">Worth 1.0 · ${state.accounts.length} accounts · ${state.assets.length} assets</div>
+    </div>`;
+}
+
+/* ---------------- Sheet ---------------- */
+let sheetCtx = null;
+function openSheet(html, ctx) {
+  sheetCtx = ctx || {};
+  $('#sheetBody').innerHTML = html;
+  $('#sheetBody').scrollTop = 0;
+  $('#sheet').style.transform = '';
+  document.body.classList.add('sheet-open');
+  $('#sheetBody').querySelectorAll('.seg').forEach(placeThumb);
+  sheetCtx.mount?.($('#sheetBody'));
+}
+function closeSheet() {
+  document.body.classList.remove('sheet-open');
+  $('#sheet').style.transform = '';
+  document.activeElement?.blur?.();
+  sheetCtx = null;
+}
+// drag to dismiss
+(() => {
+  let y0 = null, dy = 0, t0 = 0;
+  const sheet = () => $('#sheet');
+  document.addEventListener('pointerdown', (e) => {
+    if (!document.body.classList.contains('sheet-open')) return;
+    if (!e.target.closest('.grabber-zone, .sheet-nav') || e.target.closest('button')) return;
+    y0 = e.clientY; dy = 0; t0 = performance.now(); sheet().classList.add('dragging');
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (y0 == null) return;
+    dy = Math.max(0, e.clientY - y0);
+    const eased = dy;
+    sheet().style.transform = `translateY(${eased}px)`;
+    const p = Math.min(1, dy / 500);
+    $('#backdrop').style.opacity = String(1 - p);
+  });
+  const end = () => {
+    if (y0 == null) return;
+    sheet().classList.remove('dragging'); $('#backdrop').style.opacity = '';
+    const v = dy / Math.max(1, performance.now() - t0);
+    if (dy > 140 || v > .6) closeSheet(); else sheet().style.transform = '';
+    y0 = null;
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
+
+const sheetNav = (title, saveLabel = 'Save') => `<div class="sheet-nav"><button class="nav-btn" data-action="close-sheet">Cancel</button><span class="ttl">${title}</span><button class="nav-btn primary" data-action="save-sheet" id="saveBtn">${saveLabel}</button></div>`;
+function chipsHTML(map, sel) {
+  return `<div class="chips" data-chips>${Object.entries(map).map(([k, m]) => `<button type="button" class="chip ${k === sel ? 'sel' : ''}" data-val="${k}"><span class="ci" style="background:${m.color}">${ICONS[m.icon]}</span>${m.label}</button>`).join('')}</div>`;
+}
+function fmtTyping(str) {
+  let s = String(str).replace(/[^0-9.]/g, '');
+  const i = s.indexOf('.'); if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '').slice(0, 2);
+  let [int, dec] = s.split('.'); int = (int || '').replace(/^0+(?=\d)/, '');
+  int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return dec !== undefined ? `${int || '0'}.${dec}` : int;
+}
+const numForInput = (n) => n ? fmtTyping(String(Math.round(n * 100) / 100)) : '';
+
+function wireForm(root, kind) {
+  const amt = root.querySelector('#f-amt');
+  const ctx = document.createElement('canvas').getContext('2d');
+  const fit = () => {
+    const txt = amt.value || amt.placeholder;
+    amt.style.fontSize = txt.length > 12 ? '34px' : '';
+    const cs = getComputedStyle(amt); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    amt.style.width = Math.ceil(ctx.measureText(txt).width + 6) + 'px';
+  };
+  amt.addEventListener('input', () => { amt.value = fmtTyping(amt.value); fit(); });
+  fit();
+  root.querySelector('[data-chips]').addEventListener('click', (e) => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    root.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c));
+    const k = c.dataset.val;
+    root.querySelector('#f-name').placeholder = NAME_HINTS[k] || 'Name';
+    if (kind === 'account') {
+      const liab = TYPES[k].liability;
+      root.querySelector('#amtCap').textContent = liab ? 'Amount Owed' : 'Current Balance';
+    }
+  });
+  root.querySelector('.seg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    root.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+    placeThumb(root.querySelector('.seg'));
+    root.querySelector('#amtSym').textContent = SYM[b.dataset.val];
+  });
+  const inc = root.querySelector('#f-include');
+  inc?.addEventListener('click', () => inc.classList.toggle('on'));
+}
+function readForm(root) {
+  return {
+    name: root.querySelector('#f-name').value.trim(),
+    type: root.querySelector('.chip.sel')?.dataset.val,
+    currency: root.querySelector('.seg button.on')?.dataset.val || 'PHP',
+    amount: parseAmt(root.querySelector('#f-amt').value),
+    institution: root.querySelector('#f-inst')?.value.trim() || '',
+    notes: root.querySelector('#f-notes')?.value.trim() || '',
+    include: root.querySelector('#f-include')?.classList.contains('on'),
+  };
+}
+
+function accountForm(acc) {
+  const a = acc || { type: 'bank', currency: state.currency, balance: 0, name: '', institution: '' };
+  const liab = TYPES[a.type]?.liability;
+  openSheet(`${sheetNav(acc ? 'Edit Account' : 'New Account', acc ? 'Done' : 'Add')}
+    <div class="amount-wrap"><div class="cap" id="amtCap">${liab ? 'Amount Owed' : 'Current Balance'}</div>
+      <div class="amount-input"><span class="sym" id="amtSym">${SYM[a.currency]}</span><input id="f-amt" inputmode="decimal" placeholder="0" value="${numForInput(+a.balance)}" autocomplete="off"></div></div>
+    <div class="section" style="margin-top:6px"><div class="card">
+      <div class="field"><label>Name</label><input id="f-name" placeholder="${NAME_HINTS[a.type]}" value="${esc(a.name)}" autocomplete="off" maxlength="60"></div>
+      <div class="field"><label>Institution</label><input id="f-inst" placeholder="Optional" value="${esc(a.institution)}" autocomplete="off" maxlength="60"></div>
+      <div class="field"><label>Currency</label>${segHTML('cur', [['PHP', '₱ PHP'], ['USD', '$ USD']], a.currency, 'in-form')}</div>
+    </div></div>
+    <div class="section"><div class="section-head"><span>Type</span></div><div class="card">${chipsHTML(TYPES, a.type)}</div></div>
+    ${acc ? `<div class="section"><button class="btn danger block card" data-action="delete-account" data-id="${acc.id}">Delete Account</button></div>` : ''}
+  `, {
+    mount: (root) => { wireForm(root, 'account'); if (!acc) setTimeout(() => root.querySelector('#f-amt').focus(), 450); },
+    save: (root) => {
+      const f = readForm(root);
+      if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the account a name'); return false; }
+      const rec = { id: acc?.id || uid(), name: f.name, type: f.type, currency: f.currency, balance: f.amount, institution: f.institution, createdAt: acc?.createdAt || Date.now(), updatedAt: Date.now() };
+      if (acc) Object.assign(acc, rec); else state.accounts.push(rec);
+      toast(acc ? 'Account updated' : 'Account added');
+      return true;
+    },
+  });
+}
+function assetForm(asset) {
+  const a = asset || { category: 'property', currency: state.currency, value: 0, name: '', include: true, notes: '' };
+  openSheet(`${sheetNav(asset ? 'Edit Asset' : 'New Asset', asset ? 'Done' : 'Add')}
+    <div class="amount-wrap"><div class="cap">Estimated Value</div>
+      <div class="amount-input"><span class="sym" id="amtSym">${SYM[a.currency]}</span><input id="f-amt" inputmode="decimal" placeholder="0" value="${numForInput(+a.value)}" autocomplete="off"></div></div>
+    <div class="section" style="margin-top:6px"><div class="card">
+      <div class="field"><label>Name</label><input id="f-name" placeholder="${NAME_HINTS[a.category] || 'Name'}" value="${esc(a.name)}" autocomplete="off" maxlength="80"></div>
+      <div class="field"><label>Currency</label>${segHTML('cur', [['PHP', '₱ PHP'], ['USD', '$ USD']], a.currency, 'in-form')}</div>
+      <div class="field"><label style="width:auto;flex:1">Include in net worth</label><button type="button" class="switch ${a.include ? 'on' : ''}" id="f-include"></button></div>
+    </div></div>
+    <div class="section"><div class="section-head"><span>Category</span></div><div class="card">${chipsHTML(CATS, a.category)}</div></div>
+    <div class="section"><div class="card"><div class="field col"><label>Notes</label><textarea id="f-notes" placeholder="Plate no., title, ticker & number of shares, % ownership…" maxlength="500">${esc(a.notes)}</textarea></div></div></div>
+    ${asset ? `<div class="section"><button class="btn danger block card" data-action="delete-asset" data-id="${asset.id}">Delete Asset</button></div>` : ''}
+  `, {
+    mount: (root) => { wireForm(root, 'asset'); if (!asset) setTimeout(() => root.querySelector('#f-amt').focus(), 450); },
+    save: (root) => {
+      const f = readForm(root);
+      if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the asset a name'); return false; }
+      const rec = { id: asset?.id || uid(), name: f.name, category: f.type, currency: f.currency, value: f.amount, include: !!f.include, notes: f.notes, createdAt: asset?.createdAt || Date.now(), updatedAt: Date.now() };
+      if (asset) Object.assign(asset, rec); else state.assets.push(rec);
+      toast(asset ? 'Asset updated' : 'Asset added');
+      return true;
+    },
+  });
+}
+function addMenu() {
+  openSheet(`<div class="sheet-nav"><span></span><span class="ttl">Add</span><button class="nav-btn" data-action="close-sheet">Close</button></div>
+    <div class="section"><div class="card list">
+      <button class="row" data-action="add-account"><span class="ico" style="background:#0A84FF">${ICONS.bank}</span><div class="main"><div class="t">Account</div><div class="s">Bank, e-wallet, cash, credit card, loan</div></div>${ICONS.chev}</button>
+      <button class="row" data-action="add-asset"><span class="ico" style="background:#FF9F0A">${ICONS.assets}</span><div class="main"><div class="t">Asset</div><div class="s">Car, property, stocks, business, crypto…</div></div>${ICONS.chev}</button>
+    </div></div>`);
+}
+
+/* ---------------- Actions ---------------- */
+function commit() { save(); renderAll(); }
+function swapSheet(fn) {
+  if (document.body.classList.contains('sheet-open')) { closeSheet(); setTimeout(fn, 280); } else fn();
+}
+const actions = {
+  'add-menu': () => addMenu(),
+  'add-account': () => swapSheet(() => accountForm()),
+  'add-asset': () => swapSheet(() => assetForm()),
+  'edit-account': (el) => { const a = state.accounts.find(x => x.id === el.dataset.id); if (a) swapSheet(() => accountForm(a)); },
+  'edit-asset': (el) => { const a = state.assets.find(x => x.id === el.dataset.id); if (a) swapSheet(() => assetForm(a)); },
+  'close-sheet': () => closeSheet(),
+  'save-sheet': () => { if (sheetCtx?.save && sheetCtx.save($('#sheetBody')) !== false) { closeSheet(); commit(); } },
+  'delete-account': (el) => {
+    const a = state.accounts.find(x => x.id === el.dataset.id);
+    if (a && confirm(`Delete “${a.name}”? This can’t be undone.`)) { state.accounts = state.accounts.filter(x => x !== a); closeSheet(); commit(); toast('Account deleted'); }
+  },
+  'delete-asset': (el) => {
+    const a = state.assets.find(x => x.id === el.dataset.id);
+    if (a && confirm(`Delete “${a.name}”? This can’t be undone.`)) { state.assets = state.assets.filter(x => x !== a); closeSheet(); commit(); toast('Asset deleted'); }
+  },
+  'toggle-include': (el) => {
+    const a = state.assets.find(x => x.id === el.dataset.id); if (!a) return;
+    a.include = !a.include;
+    el.classList.toggle('on', a.include);
+    // let the switch animate before re-rendering the list
+    setTimeout(() => { commit(); toast(a.include ? 'Counted in net worth' : 'Excluded from net worth'); }, 260);
+  },
+  'toggle-hidden': () => { state.hidden = !state.hidden; commit(); },
+  'dismiss-install': () => { state.installDismissed = true; commit(); },
+  export: () => exportData(),
+  import: () => importData(),
+  erase: () => {
+    if (!confirm('Erase all accounts, assets and history from this device? This can’t be undone.')) return;
+    state = Object.assign(defaults(), { currency: state.currency, usdRate: state.usdRate, installDismissed: state.installDismissed });
+    shownNet = null; commit(); toast('All data erased');
+  },
+};
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-tab]'); if (tab) return setTab(tab.dataset.tab);
+  if (e.target.id === 'backdrop') return closeSheet();
+  const seg = e.target.closest('.view .seg button');
+  if (seg) {
+    const g = seg.closest('.seg').dataset.seg, v = seg.dataset.val;
+    seg.closest('.seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); placeThumb(seg.closest('.seg'));
+    if (g === 'range') { range = v; drawChart(true); }
+    if (g === 'currency') { state.currency = v; shownNet = null; animate.add('overview'); setTimeout(commit, 220); }
+    return;
+  }
+  const el = e.target.closest('[data-action]');
+  if (el && actions[el.dataset.action]) { e.stopPropagation(); actions[el.dataset.action](el); }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'rate') {
+    const r = parseAmt(e.target.value);
+    if (r > 0) { state.usdRate = r; commit(); toast(`1 USD = ₱${r}`); } else e.target.value = state.usdRate;
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Enter' && e.target.matches('#sheetBody input')) { e.preventDefault(); actions['save-sheet'](); }
+  if (e.key === 'Enter' && e.target.id === 'rate') e.target.blur();
+});
+
+/* ---------------- Backup ---------------- */
+async function exportData() {
+  const json = JSON.stringify({ app: 'worth', exportedAt: new Date().toISOString(), ...state }, null, 2);
+  const name = `worth-backup-${dayKey()}.json`;
+  const file = new File([json], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Worth backup' }); return; }
+  } catch (err) { if (err?.name === 'AbortError') return; }
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Backup saved');
+}
+function importData() {
+  const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'application/json,.json' });
+  inp.onchange = () => {
+    const f = inp.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!Array.isArray(d.accounts) || !Array.isArray(d.assets)) throw new Error('bad');
+        if (!confirm(`Replace current data with this backup (${d.accounts.length} accounts, ${d.assets.length} assets)?`)) return;
+        const keep = ['version', 'currency', 'usdRate', 'hidden', 'accounts', 'assets', 'history', 'installDismissed'];
+        state = Object.assign(defaults(), Object.fromEntries(keep.filter(k => k in d).map(k => [k, d[k]])));
+        shownNet = null; animate.add(current); commit(); toast('Backup restored');
+      } catch { toast('That file isn’t a Worth backup'); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ---------------- Boot ---------------- */
+buildShell();
+snapshot();
+renderAll();
+applyTabs();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => drawChart(false), 150); });
+navigator.storage?.persist?.().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
