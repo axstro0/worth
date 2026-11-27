@@ -335,14 +335,24 @@ function buildShell() {
     + `<button class="tab tab-add" data-action="add-menu" aria-label="Add"><span class="add-orb">${ICONS.plus}</span></button>`
     + TABS.slice(2).map(tabBtn).join('');
   addEventListener('resize', moveInd);
+  if (window.ResizeObserver) new ResizeObserver(() => moveInd()).observe($('#tabbar'));
   for (const t of TABS) {
     const v = $('#v-' + t.id);
-    v.addEventListener('scroll', () => v.classList.toggle('scrolled', v.scrollTop > 34), { passive: true });
+    let lastY = 0;
+    v.addEventListener('scroll', () => {
+      const y = v.scrollTop;
+      v.classList.toggle('scrolled', y > 34);
+      // iOS 26-style: the floating tab bar compacts while scrolling down, expands on scroll up
+      if (y > lastY + 6 && y > 120) document.body.classList.add('tab-compact');
+      else if (y < lastY - 6 || y < 60) document.body.classList.remove('tab-compact');
+      lastY = y;
+    }, { passive: true });
   }
 }
 function setTab(id) {
   if (id === current) { const v = $('#v-' + id); v.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   current = id; try { localStorage.setItem('worth.tab', id); } catch {}
+  document.body.classList.remove('tab-compact');
   animate.add(id);
   renderView(id);
   applyTabs();

@@ -1227,3 +1227,57 @@ html[data-theme="dark"] { --red: #E7A58E; }
 .tpl .ico.badge.fgm { font-size: 30px !important; }
 .acard .ico.badge.fgm { font-size: 20px !important; }
 .search { margin: 0 16px; }
+
+/* =====================================================================
+   v9 — iPhone 17 / iOS 26: floating "liquid glass" tab bar
+   ===================================================================== */
+:root {
+  --tab-h: 66px;
+  --tab-gap: max(12px, calc(var(--sab) - 14px));   /* sits just above the home indicator */
+  --tab-side: 18px;
+}
+.view { padding-bottom: calc(var(--tab-h) + var(--tab-gap) + 28px); }
+.tabbar {
+  left: var(--tab-side); right: var(--tab-side); bottom: var(--tab-gap);
+  height: var(--tab-h); padding: 6px; border-radius: 34px; align-items: stretch;
+  background: color-mix(in srgb, var(--card) 52%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(200%) brightness(1.05);
+  backdrop-filter: blur(26px) saturate(200%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -1px 0 rgba(255,255,255,.15),
+    0 0 0 .5px rgba(16,38,29,.14),
+    0 20px 44px -16px rgba(16,38,29,.42);
+  transition: left .45s var(--spring), right .45s var(--spring), height .45s var(--spring), border-radius .45s var(--spring), bottom .45s var(--spring);
+}
+.tabbar::before {   /* specular glass highlight */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0) 48%),
+              radial-gradient(60% 120% at 50% 120%, rgba(255,255,255,.18), transparent 60%);
+}
+html[data-theme="dark"] .tabbar {
+  background: color-mix(in srgb, #18211C 58%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.04), 0 0 0 .5px rgba(255,255,255,.08), 0 20px 44px -16px rgba(0,0,0,.8);
+}
+html[data-theme="dark"] .tabbar::before { background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 50%); }
+.tab { border-radius: 28px; justify-content: center; }
+.tab > span:last-child { transition: opacity .25s, max-height .35s var(--spring); max-height: 16px; overflow: hidden; }
+.tab-ind { top: 6px; bottom: 6px; border-radius: 28px; }
+.tab-add { flex: 0 0 62px; }
+.add-orb { width: 52px; height: 52px; border-radius: 26px; }
+
+/* compact while scrolling (labels tuck away, bar narrows) */
+body.tab-compact .tabbar { --tab-h: 54px; left: 44px; right: 44px; height: 54px; border-radius: 28px; }
+body.tab-compact .tab > span:last-child { opacity: 0; max-height: 0; }
+body.tab-compact .add-orb { width: 42px; height: 42px; }
+body.tab-compact .tab-ind { border-radius: 22px; }
+
+/* everything that sits above the bar follows its height */
+.pop-menu { bottom: calc(var(--tab-gap) + var(--tab-h) + 12px); }
+.toast { top: calc(var(--sat) + 8px); }
+
+/* iPhone 17 (402pt) and larger: a touch more breathing room */
+@media (min-width: 400px) { .section { padding: 0 18px; } .hero, .nw-card { margin-left: 18px; margin-right: 18px; } .large-title { padding-left: 18px; } .subtitle { margin-left: 18px; } }
+@media (min-width: 700px) { .tabbar { left: calc(50% - 215px + var(--tab-side)); right: calc(50% - 215px + var(--tab-side)); } body.tab-compact .tabbar { left: calc(50% - 215px + 44px); right: calc(50% - 215px + 44px); } }
+.tab-add > .add-orb, body.tab-compact .tab-add > .add-orb { max-height: none !important; opacity: 1 !important; overflow: visible; flex: none; }
+.tab-add { align-items: center; justify-content: center; }
