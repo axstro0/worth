@@ -34,31 +34,64 @@ const ICONS = {
   upload: I('<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'),
   trash: I('<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>'),
   shield: I('<path d="M12 2l8 3v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z"/><path d="M9 12l2 2 4-4"/>'),
+  building: I('<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h3a1 1 0 0 1 1 1v11M2 21h20M8 7h4M8 11h4M8 15h4"/>'),
+  spend: I('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/>'),
+  food: I('<path d="M7 2v8a2 2 0 0 0 4 0V2M9 10v12M17 2c-2 0-3 2-3 6s1 5 3 5v9"/>'),
+  bolt: I('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
+  bag: I('<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+  heart: I('<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>'),
+  film: I('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/>'),
+  gift: I('<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4 9 8 12 8zm0 0s2-5 4.5-4S15 8 12 8z"/>'),
+  users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.4.6 4 2.8 4 6"/>'),
+  minus: I('<path d="M5 12h14"/>', 'stroke-width="2.4"'),
+  arrowup: I('<path d="M12 19V5M5 12l7-7 7 7"/>', 'stroke-width="2.2"'),
+  arrowdown: I('<path d="M12 5v14M5 12l7 7 7-7"/>', 'stroke-width="2.2"'),
+  chevL: I('<path d="M15 5l-7 7 7 7"/>', 'stroke-width="2.4"'),
+  chevR: I('<path d="M9 5l7 7-7 7"/>', 'stroke-width="2.4"'),
   share: I('<path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
 };
 
 const TYPES = {
-  bank:       { label: 'Bank',        color: '#0A84FF', icon: 'bank' },
-  ewallet:    { label: 'E-Wallet',    color: '#32ADE6', icon: 'wallet' },
-  cash:       { label: 'Cash',        color: '#30B94D', icon: 'cash' },
-  investment: { label: 'Investment',  color: '#5E5CE6', icon: 'trend' },
-  credit:     { label: 'Credit Card', color: '#FF453A', icon: 'card', liability: true },
-  loan:       { label: 'Loan',        color: '#FF9F0A', icon: 'loan', liability: true },
+  bank:       { label: 'Bank',        color: '#1D5541', icon: 'bank' },
+  ewallet:    { label: 'E-Wallet',    color: '#2F7A5B', icon: 'wallet' },
+  cash:       { label: 'Cash',        color: '#3D8B66', icon: 'cash' },
+  investment: { label: 'Investment',  color: '#4E7D66', icon: 'trend' },
+  credit:     { label: 'Credit Card', color: '#A4553F', icon: 'card', liability: true },
+  loan:       { label: 'Loan',        color: '#B07A3E', icon: 'loan', liability: true },
 };
 const CATS = {
-  property:    { label: 'Property',    color: '#FF9F0A', icon: 'home' },
-  vehicle:     { label: 'Vehicle',     color: '#40C8E0', icon: 'car' },
-  stocks:      { label: 'Stocks',      color: '#5E5CE6', icon: 'stocks' },
-  business:    { label: 'Business',    color: '#BF5AF2', icon: 'briefcase' },
-  crypto:      { label: 'Crypto',      color: '#E8A400', icon: 'coin' },
-  collectible: { label: 'Collectible', color: '#FF375F', icon: 'gem' },
-  other:       { label: 'Other',       color: '#8E8E93', icon: 'box' },
+  property:    { label: 'Property',        color: '#1D5541', icon: 'home' },
+  vehicle:     { label: 'Vehicle',         color: '#2F7A5B', icon: 'car' },
+  stocks:      { label: 'Stocks',          color: '#3D8B66', icon: 'stocks' },
+  company:     { label: 'Company (Owner)', color: '#163F30', icon: 'building' },
+  business:    { label: 'Business Stake',  color: '#4E7D66', icon: 'briefcase' },
+  crypto:      { label: 'Crypto',          color: '#6F8F4E', icon: 'coin' },
+  collectible: { label: 'Collectible',     color: '#5E7F70', icon: 'gem' },
+  other:       { label: 'Other',           color: '#7C9486', icon: 'box' },
 };
+const XCATS = {
+  food:      { label: 'Food & Drinks', icon: 'food' },
+  transport: { label: 'Transport',     icon: 'car' },
+  bills:     { label: 'Bills',         icon: 'bolt' },
+  shopping:  { label: 'Shopping',      icon: 'bag' },
+  health:    { label: 'Health',        icon: 'heart' },
+  fun:       { label: 'Leisure',       icon: 'film' },
+  family:    { label: 'Family',        icon: 'users' },
+  other:     { label: 'Other',         icon: 'box' },
+};
+const ICATS = {
+  salary:     { label: 'Salary',     icon: 'briefcase' },
+  business:   { label: 'Business',   icon: 'building' },
+  investment: { label: 'Investment', icon: 'trend' },
+  gift:       { label: 'Gift',       icon: 'gift' },
+  other:      { label: 'Other',      icon: 'box' },
+};
+const PASTELS = ['#8FCB86', '#E3CB6E', '#ADA4E6', '#7FCBAA', '#EAAE8C', '#C2D67E', '#9EC1E3', '#DDA3CB'];
 const NAME_HINTS = {
   bank: 'e.g. BDO Savings', ewallet: 'e.g. GCash', cash: 'e.g. Wallet', investment: 'e.g. MP2 Savings',
   credit: 'e.g. BPI Visa', loan: 'e.g. Car Loan',
   property: 'e.g. Condo in Makati', vehicle: 'e.g. Toyota Vios 2021', stocks: 'e.g. Jollibee (JFC) shares',
-  business: 'e.g. 20% of ABC Corp.', crypto: 'e.g. Bitcoin', collectible: 'e.g. Rolex Submariner', other: 'e.g. Equipment',
+  business: 'e.g. 20% of ABC Corp.', company: 'e.g. ABC Trading Inc. (your share)', crypto: 'e.g. Bitcoin', collectible: 'e.g. Rolex Submariner', other: 'e.g. Equipment',
 };
 
 /* ---------------- Account templates ----------------
@@ -68,7 +101,7 @@ const TEMPLATES = [
   T('GCash', 'ewallet', '#0070E0', 'G', 'E-Wallets'),
   T('Maya', 'ewallet', '#111111', 'M', 'E-Wallets'),
   T('GoTyme', 'bank', '#00A99D', 'GT', 'Digital Banks'),
-  T('SeaBank', 'bank', '#F05A28', 'SB', 'Digital Banks'),
+  T('MariBank', 'bank', '#F05A28', 'MB', 'Digital Banks'),
   T('Tonik', 'bank', '#6B2BD9', 'T', 'Digital Banks'),
   T('CIMB', 'bank', '#D7141A', 'C', 'Digital Banks'),
   T('UNO Digital', 'bank', '#2E3192', 'U', 'Digital Banks'),
@@ -88,6 +121,7 @@ const TEMPLATES = [
   T('EastWest', 'bank', '#6E2A8D', 'EW', 'Banks'),
   T('PSBank', 'bank', '#1D4F9C', 'PS', 'Banks'),
   T('Pag-IBIG MP2', 'investment', '#0054A6', 'MP2', 'Savings & Investments', 'Pag-IBIG'),
+  T('IBKR', 'investment', '#D81222', 'IB', 'Savings & Investments', 'Interactive Brokers'),
   T('COL Financial', 'investment', '#1C3F94', 'COL', 'Savings & Investments'),
   T('GInvest', 'investment', '#0070E0', 'GI', 'Savings & Investments', 'GCash'),
   T('Digital Bank Time Deposit', 'investment', '#5E5CE6', 'TD', 'Savings & Investments', ''),
@@ -108,7 +142,7 @@ const TEMPLATES = [
   T('Cash on Hand', 'cash', '#30B94D', null, 'Other', ''),
   T('Savings Jar', 'cash', '#34C759', null, 'Other', ''),
 ];
-const LOGO_FOR = { GCash: 'gcash', GInvest: 'gcash', GCredit: 'gcash', GoTyme: 'gotyme', SeaBank: 'seabank', Tonik: 'tonik', CIMB: 'cimb',
+const LOGO_FOR = { GCash: 'gcash', GInvest: 'gcash', GCredit: 'gcash', GoTyme: 'gotyme', MariBank: 'maribank', IBKR: 'ibkr', Tonik: 'tonik', CIMB: 'cimb',
   ShopeePay: 'shopee', SPayLater: 'shopee', GrabPay: 'grab', PayPal: 'paypal', BDO: 'bdo', 'BDO Credit Card': 'bdo', BPI: 'bpi', 'BPI Credit Card': 'bpi',
   Metrobank: 'metrobank', 'Metrobank Credit Card': 'metrobank', Landbank: 'landbank', PNB: 'pnb', RCBC: 'rcbc', 'RCBC Credit Card': 'rcbc',
   'China Bank': 'chinabank', Atome: 'atome', BillEase: 'billease', 'Home Credit': 'homecredit' };
@@ -147,6 +181,7 @@ function cheer() {
 /* ---------------- Store ---------------- */
 const KEY = 'worth.v1';
 const defaults = () => ({
+  tx: [],
   version: 1, currency: 'PHP', usdRate: 58, hidden: false, acctView: 'grid', accounts: [], assets: [], history: [], installDismissed: false,
 });
 function load() {
@@ -157,6 +192,7 @@ function load() {
     if (!Array.isArray(s.accounts)) s.accounts = [];
     if (!Array.isArray(s.assets)) s.assets = [];
     if (!Array.isArray(s.history)) s.history = [];
+    if (!Array.isArray(s.tx)) s.tx = [];
     return s;
   } catch { return defaults(); }
 }
@@ -183,6 +219,8 @@ function fmtIn(amount, cur, { compact = false, sign = false } = {}) {
   return f.format(amount);
 }
 const money = (php, opts) => state.hidden ? SYM[state.currency] + ' ••••••' : fmtIn(toDisplay(php), state.currency, opts);
+const centsHTML = (str) => { const m = str.match(/^(.*?)([.,]\d{2})$/); return m ? `${esc(m[1])}<small class="cents">${m[2]}</small>` : esc(str); };
+const moneyHTML = (php, opts) => state.hidden ? esc(money(php)) : centsHTML(money(php, opts));
 const moneyRaw = (amt, cur) => state.hidden ? SYM[cur] + ' ••••' : fmtIn(amt, cur);
 
 function totals() {
@@ -229,6 +267,7 @@ const isStandalone = window.navigator.standalone === true || matchMedia('(displa
 const TABS = [
   { id: 'overview', label: 'Home', color: '#1F5C45', render: renderOverview },
   { id: 'accounts', label: 'Wallet', color: '#1F5C45', render: renderAccounts },
+  { id: 'spend', label: 'Spend', color: '#1F5C45', render: renderSpend },
   { id: 'settings', label: 'Settings', color: '#1F5C45', render: renderSettings },
 ];
 let current = (() => { try { return localStorage.getItem('worth.tab') || 'overview'; } catch { return 'overview'; } })();
@@ -240,10 +279,11 @@ function buildShell() {
   $('#views').innerHTML = TABS.map(t => `<div class="view" id="v-${t.id}" style="--accent:${t.color}"></div>`).join('');
   $('#app').insertAdjacentHTML('beforeend', `<div class="pop-scrim" id="popScrim" data-action="menu-close"></div>
     <div class="pop-menu" id="popMenu" role="menu">
-      ${[['add-account', 'bank', 'Add account', 'GCash, banks, cards, loans', '#1D5541'],
+      ${[['add-expense', 'minus', 'Add expense', 'Log what you spent', '#A4553F'],
+         ['add-income', 'plus', 'Add income', 'Salary, sales, gifts', '#3D8B66'],
+         ['add-account', 'bank', 'Add account', 'GCash, banks, cards, loans', '#1D5541'],
          ['add-asset', 'assets', 'Add asset', 'Car, property, stocks, business', '#2F7A5B'],
-         ['quick-update', 'swap', 'Update balances', 'Edit every balance at once', '#4C9A74'],
-         ['export', 'download', 'Back up data', 'Save a copy to Files', '#7FB89A']]
+         ['quick-update', 'swap', 'Update balances', 'Edit every balance at once', '#4C9A74']]
         .map(([a, ic, t, sub, c], i) => `<button class="pm-item" data-action="${a}" style="--c:${c};--i:${i}"><span class="pm-ico">${ICONS[ic]}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}
     </div>`);
   const tabBtn = t => `<button class="tab" data-tab="${t.id}" style="--c:${t.color}"><span class="tab-ico">${ICONS[t.id]}</span><span>${t.label}</span></button>`;
@@ -363,12 +403,12 @@ function renderOverview(anim) {
   }
   const hr = new Date().getHours();
   const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const quick = `<div class="quick ${anim ? 'stagger' : ''}">${[['add-account', 'bank', 'Account'], ['add-asset', 'assets', 'Asset'], ['quick-update', 'swap', 'Update'], ['export', 'download', 'Back up']]
-    .map(([a, ic, l]) => `<button class="qa" data-action="${a}"><span class="qa-ico">${ICONS[ic]}</span><span>${l}</span></button>`).join('')}</div>`;
+  const quick = `<div class="quick ${anim ? 'stagger' : ''}">${[['add-expense', 'minus', 'Add', 'Expense'], ['add-income', 'plus', 'Add', 'Income'], ['add-account', 'bank', 'New', 'Account'], ['quick-update', 'swap', 'Update', 'Balances']]
+    .map(([a, ic, k, l], i) => `<button class="qa ${i === 0 ? 'iris' : ''}" data-action="${a}"><span class="qa-ico">${ICONS[ic]}</span><small>${k}</small><b>${l}</b></button>`).join('')}</div>`;
   return `${nav(greet, eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Here’s where your money stands today</p>
     <div class="hero ${anim ? '' : 'no-sheen'}">${OWL('hero-owl')}
       <div class="hero-top"><span class="hero-label">Total Net Worth</span>${eye}</div>
-      <div class="hero-value num" id="heroVal">${money(shownNet ?? t.net)}</div>
+      <div class="hero-value num" id="heroVal">${moneyHTML(shownNet ?? t.net)}</div>
       <div>${pill}</div>
       <div class="hero-stats">
         <div class="hero-stat"><div class="k">Assets</div><div class="n num">${money(t.gross)}</div></div>
@@ -422,7 +462,7 @@ function mountOverview(anim) {
       const start = performance.now(), dur = 900;
       const step = (now) => {
         const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(2, -10 * p);
-        el.textContent = money(from + (to - from) * (p === 1 ? 1 : e));
+        el.innerHTML = moneyHTML(from + (to - from) * (p === 1 ? 1 : e));
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -537,7 +577,7 @@ function renderAccounts(anim) {
   const insight = ch ? (ch.diff >= 0 ? `You’re up <b>${state.hidden ? '••' : money(ch.diff)}</b> ${ch.label}. Nice — keep it going.` : `You’re down <b>${state.hidden ? '••' : money(-ch.diff)}</b> ${ch.label}. A quick review might help.`)
     : `Update balances regularly and Pip will track your trend here.`;
   return `${nav('Wallet', eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Your accounts and everything you own</p>
-    ${owlBanner('Net worth', money(t.net))}
+    ${owlBanner('Net worth', moneyHTML(t.net))}
     <div class="${anim ? 'stagger' : ''}">
     <div class="section duo">
       <div class="card tip"><div class="tip-k">Pip says</div><p>${insight}</p></div>
@@ -577,6 +617,130 @@ function assetsSection() {
     <b>Add a car, property or shares</b><small>Choose whether each one counts toward your net worth.</small></button></div>`;
   return `${head}<div class="section"><div class="card list">${state.assets.slice().sort((a, b) => toPHP(+b.value || 0, b.currency) - toPHP(+a.value || 0, a.currency)).map(assetRow).join('')}</div>
     <div class="section-foot">Flip the switch to include or exclude an asset from your net worth.</div></div>`;
+}
+
+/* ---------------- Spend (expense tracker) ---------------- */
+let spendMonth = dayKey().slice(0, 7);
+const monthLabel = (ym) => new Date(ym + '-01T00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+const shiftMonth = (ym, n) => { const d = new Date(ym + '-01T00:00'); d.setMonth(d.getMonth() + n); return dayKey(d).slice(0, 7); };
+const txPHP = (x) => toPHP(+x.amount || 0, x.currency);
+function monthStats(ym) {
+  const list = state.tx.filter(x => x.date.slice(0, 7) === ym);
+  const spent = list.filter(x => x.kind === 'expense').reduce((a, x) => a + txPHP(x), 0);
+  const income = list.filter(x => x.kind === 'income').reduce((a, x) => a + txPHP(x), 0);
+  return { list, spent, income };
+}
+function txIcon(x) {
+  const m = (x.kind === 'income' ? ICATS : XCATS)[x.category] || XCATS.other;
+  return `<span class="bub ${x.kind}">${ICONS[m.icon]}</span>`;
+}
+function txRow(x) {
+  const m = (x.kind === 'income' ? ICATS : XCATS)[x.category] || XCATS.other;
+  const acct = state.accounts.find(a => a.id === x.accountId);
+  const amt = state.hidden ? '••••' : (x.kind === 'income' ? '+' : '−') + fmtIn(+x.amount || 0, x.currency);
+  return `<button class="row tx" data-action="edit-tx" data-id="${x.id}">${txIcon(x)}
+    <div class="main"><div class="t">${esc(x.note || m.label)}</div><div class="s">${esc([m.label, acct?.name].filter(Boolean).join(' · '))}</div></div>
+    <div class="v num ${x.kind === 'income' ? 'pos' : ''}">${amt}</div></button>`;
+}
+function dayTitle(d) {
+  const today = dayKey(), y = dayKey(new Date(Date.now() - 864e5));
+  return d === today ? 'Today' : d === y ? 'Yesterday' : new Date(d + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function renderSpend(anim) {
+  const cur = monthStats(spendMonth), prev = monthStats(shiftMonth(spendMonth, -1));
+  const net = cur.income - cur.spent;
+  const vs = prev.spent ? (cur.spent - prev.spent) / prev.spent * 100 : null;
+  const byCat = {};
+  cur.list.filter(x => x.kind === 'expense').forEach(x => byCat[x.category] = (byCat[x.category] || 0) + txPHP(x));
+  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...cats.map(c => c[1]));
+  const days = {};
+  cur.list.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0)).forEach(x => (days[x.date] ||= []).push(x));
+  const isNow = spendMonth === dayKey().slice(0, 7);
+  return `${nav('Spending', addBtn('add-menu'))}<p class="subtitle">Track where your money goes</p>
+    <div class="month-sw"><button class="msw" data-action="month-prev" aria-label="Previous month">${ICONS.chevL}</button><b>${monthLabel(spendMonth)}</b><button class="msw" data-action="month-next" aria-label="Next month" ${isNow ? 'disabled' : ''}>${ICONS.chevR}</button></div>
+    <div class="${anim ? 'stagger' : ''}">
+    <div class="section"><div class="iris-card">
+      <div class="ic-k">Spent ${isNow ? 'this month' : 'in ' + monthLabel(spendMonth).split(' ')[0]}</div>
+      <div class="ic-v num">${moneyHTML(cur.spent)}</div>
+      ${vs != null ? `<span class="ic-pill ${vs <= 0 ? 'good' : 'bad'}">${vs <= 0 ? '▼' : '▲'} ${Math.abs(vs).toFixed(0)}% vs last month</span>` : ''}
+      <div class="ic-row"><div><small>Income</small><b class="num">${money(cur.income)}</b></div><div><small>Left over</small><b class="num">${net < 0 ? '−' : ''}${money(Math.abs(net))}</b></div></div>
+    </div></div>
+    <div class="section tiles">
+      <button class="tile" data-action="add-expense"><span class="t-circ">${ICONS.minus}</span><small>Add</small><b>Expense</b></button>
+      <button class="tile" data-action="add-income"><span class="t-circ">${ICONS.plus}</span><small>Add</small><b>Income</b></button>
+    </div>
+    ${cats.length ? `<div class="section"><div class="card report"><div class="rp-head"><b>Where it went</b><small>${cur.list.filter(x => x.kind === 'expense').length} expenses</small></div>
+      <div class="bars">${cats.slice(0, 6).map(([k, v], i) => `<div class="bar-col"><small>${Math.round(v / (cur.spent || 1) * 100)}%</small><div class="bar-track"><i style="--h:${Math.max(6, v / max * 100)}%;background:${PASTELS[i % PASTELS.length]};animation-delay:${i * 60}ms"></i></div></div>`).join('')}</div>
+      <div class="rp-legend">${cats.slice(0, 6).map(([k, v], i) => `<span><i style="background:${PASTELS[i % PASTELS.length]}"></i>${esc(XCATS[k]?.label || k)}<b class="num">${money(v, { compact: v >= 1e5 })}</b></span>`).join('')}</div>
+    </div></div>` : ''}
+    ${cur.list.length ? Object.entries(days).map(([d, xs]) => `<div class="section"><div class="section-head"><span>${dayTitle(d)}</span><span class="num">${(() => { const out = xs.filter(x => x.kind === 'expense').reduce((a, x) => a + txPHP(x), 0); return out ? '−' + money(out) : ''; })()}</span></div>
+      <div class="card list">${xs.map(txRow).join('')}</div></div>`).join('')
+    : `<div class="empty">${OWL('big')}<h3>Nothing logged ${isNow ? 'yet' : 'this month'}</h3><p>Add an expense and Pip will show where your money goes.</p></div>`}
+    </div>`;
+}
+function convAmt(amt, from, to) { return from === to ? amt : from === 'USD' ? amt * state.usdRate : amt / state.usdRate; }
+function applyTx(x, sign) {
+  if (!x || !x.accountId || !x.affects) return;
+  const a = state.accounts.find(z => z.id === x.accountId); if (!a) return;
+  let d = convAmt(+x.amount || 0, x.currency, a.currency) * (x.kind === 'expense' ? -1 : 1);
+  if (TYPES[a.type]?.liability) d = -d;
+  a.balance = Math.round((+a.balance + d * sign) * 100) / 100; a.updatedAt = Date.now();
+}
+function txForm(kind, tx) {
+  const x = tx || { kind, amount: 0, currency: state.currency, category: kind === 'income' ? 'salary' : 'food', note: '', date: dayKey(), accountId: state.accounts.find(a => !TYPES[a.type]?.liability)?.id || null, affects: true };
+  const catChips = (k) => { const map = k === 'income' ? ICATS : XCATS; return `<div class="chips pills" data-xc>${Object.entries(map).map(([id, m]) => `<button type="button" class="chip ${id === x.category ? 'sel' : ''}" data-val="${id}"><span class="ci bub ${k}">${ICONS[m.icon]}</span>${m.label}</button>`).join('')}</div>`; };
+  const acctChips = `<div class="chips pills" data-ac><button type="button" class="chip ${!x.accountId ? 'sel' : ''}" data-val="">No account</button>${state.accounts.map(a => `<button type="button" class="chip ${a.id === x.accountId ? 'sel' : ''}" data-val="${a.id}">${badgeHTML(a).replace('class="ico', 'class="ci ico')}${esc(a.name)}</button>`).join('')}</div>`;
+  openSheet(`${formTop(tx ? 'Edit ' + (x.kind === 'income' ? 'Income' : 'Expense') : 'New ' + (x.kind === 'income' ? 'Income' : 'Expense'))}
+    <div class="tx-amt ${x.kind}"><div class="seg pills" data-seg="kind"><span class="thumb"></span><button type="button" data-val="expense" class="${x.kind === 'expense' ? 'on' : ''}">Expense</button><button type="button" data-val="income" class="${x.kind === 'income' ? 'on' : ''}">Income</button></div>
+      <div class="amount-input"><span class="sym" id="amtSym">${SYM[x.currency]}</span><input id="f-amt" inputmode="decimal" placeholder="0" value="${numForInput(+x.amount)}" autocomplete="off"></div>
+      <button type="button" class="cur-toggle" id="curTog">${x.currency}</button></div>
+    <div class="form">
+      <div class="f-label">Category</div><div id="catWrap">${catChips(x.kind)}</div>
+      <div class="f-label">Note <i>optional</i></div>
+      <div class="f-box"><input id="f-note" placeholder="e.g. Jollibee lunch, Meralco bill" value="${esc(x.note)}" maxlength="80" autocomplete="off"></div>
+      <div class="f-label">Date</div>
+      <div class="f-box"><input id="f-date" type="date" value="${x.date}"></div>
+      <div class="f-label">${x.kind === 'income' ? 'Received in' : 'Paid from'}</div>${acctChips}
+      <div class="f-box toggle-box"><div><b>Update account balance</b><small>Adjust the chosen account automatically.</small></div><button type="button" class="switch ${x.affects ? 'on' : ''}" id="f-aff"></button></div>
+      ${tx ? `<button class="btn danger tactile block" data-action="delete-tx" data-id="${tx.id}">Delete</button>` : ''}
+    </div>
+    ${saveBar(tx ? 'Save changes' : 'Save')}`, {
+    mount: (root) => {
+      let k = x.kind, cur = x.currency;
+      const amt = root.querySelector('#f-amt');
+      amt.addEventListener('input', () => { amt.value = fmtTyping(amt.value); });
+      const seg = root.querySelector('[data-seg="kind"]');
+      seg.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b || b.dataset.val === k) return;
+        k = b.dataset.val; seg.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); placeThumb(seg);
+        root.querySelector('.tx-amt').className = 'tx-amt ' + k;
+        x.category = k === 'income' ? 'salary' : 'food';
+        root.querySelector('#catWrap').innerHTML = catChips(k);
+        root.querySelector('.form-top .ttl').textContent = (tx ? 'Edit ' : 'New ') + (k === 'income' ? 'Income' : 'Expense');
+      });
+      root.querySelector('#curTog').addEventListener('click', (e) => { cur = cur === 'PHP' ? 'USD' : 'PHP'; e.target.textContent = cur; root.querySelector('#amtSym').textContent = SYM[cur]; });
+      root.addEventListener('click', (e) => {
+        const c = e.target.closest('[data-xc] .chip, [data-ac] .chip'); if (!c) return;
+        c.parentElement.querySelectorAll('.chip').forEach(z => z.classList.toggle('sel', z === c));
+      });
+      root.querySelector('#f-aff').addEventListener('click', (e) => e.currentTarget.classList.toggle('on'));
+      root._read = () => ({ kind: k, currency: cur, amount: parseAmt(amt.value), category: root.querySelector('[data-xc] .chip.sel')?.dataset.val || 'other',
+        note: root.querySelector('#f-note').value.trim(), date: root.querySelector('#f-date').value || dayKey(),
+        accountId: root.querySelector('[data-ac] .chip.sel')?.dataset.val || null, affects: root.querySelector('#f-aff').classList.contains('on') });
+      if (!tx) setTimeout(() => amt.focus(), 450);
+    },
+    save: (root) => {
+      const f = root._read();
+      if (!f.amount) { root.querySelector('#f-amt').focus(); toast('Enter an amount'); return false; }
+      if (tx) { applyTx(tx, -1); Object.assign(tx, f, { updatedAt: Date.now() }); applyTx(tx, 1); }
+      else { const rec = { id: uid(), ...f, createdAt: Date.now() }; state.tx.push(rec); applyTx(rec, 1); }
+      spendMonth = f.date.slice(0, 7);
+      toast(tx ? 'Saved' : f.kind === 'income' ? 'Income added' : 'Expense added');
+      if (!tx && f.kind === 'income') setTimeout(cheer, 350);
+      return true;
+    },
+  });
 }
 
 /* ---------------- Settings ---------------- */
@@ -879,6 +1043,15 @@ const actions = {
   'add-account': () => swapSheet(() => templatePicker()),
   'pick-template': (el) => { const t = TEMPLATES[+el.dataset.i]; swapSheet(() => accountForm(null, t)); },
   'add-asset': () => swapSheet(() => assetForm()),
+  'add-expense': () => swapSheet(() => txForm('expense')),
+  'add-income': () => swapSheet(() => txForm('income')),
+  'edit-tx': (el) => { const x = state.tx.find(z => z.id === el.dataset.id); if (x) swapSheet(() => txForm(x.kind, x)); },
+  'delete-tx': (el) => {
+    const x = state.tx.find(z => z.id === el.dataset.id);
+    if (x && confirm('Delete this entry? Any account balance change it made will be undone.')) { applyTx(x, -1); state.tx = state.tx.filter(z => z !== x); closeSheet(); commit(); toast('Deleted'); }
+  },
+  'month-prev': () => { spendMonth = shiftMonth(spendMonth, -1); animate.add('spend'); renderView('spend'); },
+  'month-next': () => { if (spendMonth < dayKey().slice(0, 7)) { spendMonth = shiftMonth(spendMonth, 1); animate.add('spend'); renderView('spend'); } },
   'edit-account': (el) => { const a = state.accounts.find(x => x.id === el.dataset.id); if (a) swapSheet(() => accountForm(a)); },
   'edit-asset': (el) => { const a = state.assets.find(x => x.id === el.dataset.id); if (a) swapSheet(() => assetForm(a)); },
   'close-sheet': () => closeSheet(),
@@ -962,7 +1135,7 @@ function importData() {
         const d = JSON.parse(r.result);
         if (!Array.isArray(d.accounts) || !Array.isArray(d.assets)) throw new Error('bad');
         if (!confirm(`Replace current data with this backup (${d.accounts.length} accounts, ${d.assets.length} assets)?`)) return;
-        const keep = ['version', 'currency', 'usdRate', 'hidden', 'acctView', 'accounts', 'assets', 'history', 'installDismissed'];
+        const keep = ['version', 'currency', 'usdRate', 'hidden', 'acctView', 'accounts', 'assets', 'history', 'installDismissed', 'tx'];
         state = Object.assign(defaults(), Object.fromEntries(keep.filter(k => k in d).map(k => [k, d[k]])));
         shownNet = null; animate.add(current); commit(); toast('Backup restored');
       } catch { toast('That file isn’t a Worth backup'); }
