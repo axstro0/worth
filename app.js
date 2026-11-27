@@ -86,7 +86,7 @@ const ICATS = {
   gift:       { label: 'Gift',       icon: 'gift' },
   other:      { label: 'Other',      icon: 'box' },
 };
-const PASTELS = ['#8FCB86', '#E3CB6E', '#ADA4E6', '#7FCBAA', '#EAAE8C', '#C2D67E', '#9EC1E3', '#DDA3CB'];
+const PASTELS = ['#1D5541', '#3D8B66', '#7DA68C', '#A9C4B2', '#5E7F70', '#C6D6CA', '#2B6E52', '#94AE9F'];
 const NAME_HINTS = {
   bank: 'e.g. BDO Savings', ewallet: 'e.g. GCash', cash: 'e.g. Wallet', investment: 'e.g. MP2 Savings',
   credit: 'e.g. BPI Visa', loan: 'e.g. Car Loan',
@@ -98,17 +98,29 @@ const NAME_HINTS = {
  * Name + type + a colored initials badge. Colors are approximate; no logos are bundled. */
 const T = (name, type, color, badge, group, inst) => ({ name, type, color, badge, group, inst: inst ?? name });
 const TEMPLATES = [
+  // E-wallets
   T('GCash', 'ewallet', '#0070E0', 'G', 'E-Wallets'),
   T('Maya', 'ewallet', '#111111', 'M', 'E-Wallets'),
-  T('GoTyme', 'bank', '#00A99D', 'GT', 'Digital Banks'),
-  T('MariBank', 'bank', '#F05A28', 'MB', 'Digital Banks'),
-  T('Tonik', 'bank', '#6B2BD9', 'T', 'Digital Banks'),
-  T('CIMB', 'bank', '#D7141A', 'C', 'Digital Banks'),
-  T('UNO Digital', 'bank', '#2E3192', 'U', 'Digital Banks'),
   T('ShopeePay', 'ewallet', '#EE4D2D', 'SP', 'E-Wallets'),
   T('GrabPay', 'ewallet', '#00B14F', 'GP', 'E-Wallets'),
   T('Coins.ph', 'ewallet', '#1E63D6', 'C', 'E-Wallets'),
+  T('Lazada Wallet', 'ewallet', '#0F146D', 'LZ', 'E-Wallets', 'Lazada'),
+  T('PalawanPay', 'ewallet', '#0B7A3E', 'PP', 'E-Wallets'),
+  T('DiskarTech', 'ewallet', '#E4002B', 'DT', 'E-Wallets', 'RCBC'),
   T('PayPal', 'ewallet', '#003087', 'P', 'E-Wallets'),
+  T('Wise', 'ewallet', '#9FE870', 'W', 'E-Wallets'),
+  T('Payoneer', 'ewallet', '#FF4800', 'PY', 'E-Wallets'),
+  // Digital banks
+  T('GoTyme', 'bank', '#00A99D', 'GT', 'Digital Banks'),
+  T('MariBank', 'bank', '#F05A28', 'MB', 'Digital Banks'),
+  T('Maya Savings', 'bank', '#111111', 'MS', 'Digital Banks', 'Maya Bank'),
+  T('Tonik', 'bank', '#6B2BD9', 'T', 'Digital Banks'),
+  T('CIMB', 'bank', '#D7141A', 'C', 'Digital Banks'),
+  T('UNO Digital', 'bank', '#2E3192', 'U', 'Digital Banks'),
+  T('Komo', 'bank', '#7B2D8E', 'K', 'Digital Banks', 'EastWest'),
+  T('Netbank', 'bank', '#1D4F9C', 'N', 'Digital Banks'),
+  T('OFBank', 'bank', '#E31B23', 'OF', 'Digital Banks', 'Landbank'),
+  // Universal & commercial banks
   T('BDO', 'bank', '#0033A0', 'BDO', 'Banks'),
   T('BPI', 'bank', '#B11116', 'BPI', 'Banks'),
   T('Metrobank', 'bank', '#0047BA', 'MB', 'Banks'),
@@ -120,32 +132,61 @@ const TEMPLATES = [
   T('China Bank', 'bank', '#C8102E', 'CB', 'Banks'),
   T('EastWest', 'bank', '#6E2A8D', 'EW', 'Banks'),
   T('PSBank', 'bank', '#1D4F9C', 'PS', 'Banks'),
+  T('AUB', 'bank', '#E41E26', 'AUB', 'Banks', 'Asia United Bank'),
+  T('Bank of Commerce', 'bank', '#0D3B66', 'BC', 'Banks'),
+  T('Maybank', 'bank', '#FFC72C', 'MY', 'Banks'),
+  T('HSBC', 'bank', '#DB0011', 'H', 'Banks'),
+  T('Standard Chartered', 'bank', '#0473EA', 'SC', 'Banks'),
+  T('Sterling Bank', 'bank', '#F39200', 'SB', 'Banks'),
+  T('Veterans Bank', 'bank', '#0B6B3A', 'VB', 'Banks', 'Philippine Veterans Bank'),
+  T('DBP', 'bank', '#0033A0', 'DBP', 'Banks', 'Development Bank of the Philippines'),
+  T('PBCom', 'bank', '#1F3B73', 'PBC', 'Banks'),
+  T('CTBC', 'bank', '#0F7B6C', 'CT', 'Banks'),
+  // Savings, government & investments
   T('Pag-IBIG MP2', 'investment', '#0054A6', 'MP2', 'Savings & Investments', 'Pag-IBIG'),
+  T('SSS', 'investment', '#0038A8', 'SSS', 'Savings & Investments', 'Social Security System'),
+  T('GSIS', 'investment', '#1F4E9C', 'GS', 'Savings & Investments'),
   T('IBKR', 'investment', '#D81222', 'IB', 'Savings & Investments', 'Interactive Brokers'),
   T('COL Financial', 'investment', '#1C3F94', 'COL', 'Savings & Investments'),
+  T('BPI Trade', 'investment', '#B11116', 'BT', 'Savings & Investments', 'BPI'),
+  T('First Metro Sec', 'investment', '#0047BA', 'FM', 'Savings & Investments'),
+  T('Philstocks', 'investment', '#0B5AA6', 'PS', 'Savings & Investments'),
+  T('Tiger Brokers', 'investment', '#F7C600', 'TB', 'Savings & Investments'),
+  T('Moomoo', 'investment', '#FF6A00', 'MM', 'Savings & Investments'),
+  T('eToro', 'investment', '#13C636', 'eT', 'Savings & Investments'),
   T('GInvest', 'investment', '#0070E0', 'GI', 'Savings & Investments', 'GCash'),
-  T('Digital Bank Time Deposit', 'investment', '#5E5CE6', 'TD', 'Savings & Investments', ''),
+  T('Binance', 'investment', '#F0B90B', 'BN', 'Savings & Investments'),
+  T('PDAX', 'investment', '#0E1B4D', 'PX', 'Savings & Investments'),
+  T('Time Deposit', 'investment', '#4E7D66', 'TD', 'Savings & Investments', ''),
+  // Credit cards
   T('BPI Credit Card', 'credit', '#B11116', 'BPI', 'Credit Cards', 'BPI'),
   T('BDO Credit Card', 'credit', '#0033A0', 'BDO', 'Credit Cards', 'BDO'),
   T('Metrobank Credit Card', 'credit', '#0047BA', 'MB', 'Credit Cards', 'Metrobank'),
   T('Security Bank Credit Card', 'credit', '#0098D7', 'SB', 'Credit Cards', 'Security Bank'),
   T('RCBC Credit Card', 'credit', '#0B5AA6', 'R', 'Credit Cards', 'RCBC'),
   T('UnionBank Credit Card', 'credit', '#F26722', 'UB', 'Credit Cards', 'UnionBank'),
+  T('EastWest Credit Card', 'credit', '#6E2A8D', 'EW', 'Credit Cards', 'EastWest'),
+  T('HSBC Credit Card', 'credit', '#DB0011', 'H', 'Credit Cards', 'HSBC'),
+  T('AUB Credit Card', 'credit', '#E41E26', 'AUB', 'Credit Cards', 'AUB'),
   T('GCredit', 'credit', '#0070E0', 'GC', 'Credit Cards', 'GCash'),
+  T('Maya Credit', 'credit', '#111111', 'MC', 'Credit Cards', 'Maya'),
+  // Loans & pay later
   T('SPayLater', 'credit', '#EE4D2D', 'SPL', 'Loans & Pay Later', 'Shopee'),
   T('Atome', 'loan', '#F0C808', 'A', 'Loans & Pay Later'),
   T('BillEase', 'loan', '#2B59C3', 'BE', 'Loans & Pay Later'),
   T('Home Credit', 'loan', '#E11B22', 'HC', 'Loans & Pay Later'),
-  T('Maya Credit', 'credit', '#111111', 'MC', 'Loans & Pay Later', 'Maya'),
+  T('Tala', 'loan', '#FF6B3D', 'TL', 'Loans & Pay Later'),
+  T('Cashalo', 'loan', '#FDB913', 'CL', 'Loans & Pay Later'),
+  T('JuanHand', 'loan', '#7C3AED', 'JH', 'Loans & Pay Later'),
   T('Pag-IBIG Housing Loan', 'loan', '#0054A6', 'HL', 'Loans & Pay Later', 'Pag-IBIG'),
-  T('Car Loan', 'loan', '#FF9F0A', null, 'Loans & Pay Later', ''),
-  T('Cash on Hand', 'cash', '#30B94D', null, 'Other', ''),
-  T('Savings Jar', 'cash', '#34C759', null, 'Other', ''),
+  T('SSS Salary Loan', 'loan', '#0038A8', 'SL', 'Loans & Pay Later', 'SSS'),
+  T('Car Loan', 'loan', '#B07A3E', null, 'Loans & Pay Later', ''),
+  T('Personal Loan', 'loan', '#B07A3E', null, 'Loans & Pay Later', ''),
+  // Other
+  T('Cash on Hand', 'cash', '#3D8B66', null, 'Other', ''),
+  T('Savings Jar', 'cash', '#2F7A5B', null, 'Other', ''),
 ];
-const LOGO_FOR = { GCash: 'gcash', GInvest: 'gcash', GCredit: 'gcash', GoTyme: 'gotyme', MariBank: 'maribank', IBKR: 'ibkr', Tonik: 'tonik', CIMB: 'cimb',
-  ShopeePay: 'shopee', SPayLater: 'shopee', GrabPay: 'grab', PayPal: 'paypal', BDO: 'bdo', 'BDO Credit Card': 'bdo', BPI: 'bpi', 'BPI Credit Card': 'bpi',
-  Metrobank: 'metrobank', 'Metrobank Credit Card': 'metrobank', Landbank: 'landbank', PNB: 'pnb', RCBC: 'rcbc', 'RCBC Credit Card': 'rcbc',
-  'China Bank': 'chinabank', Atome: 'atome', BillEase: 'billease', 'Home Credit': 'homecredit' };
+const LOGO_FOR = { 'GCash': 'gcash', 'GInvest': 'gcash', 'GCredit': 'gcash', 'GoTyme': 'gotyme', 'MariBank': 'maribank', 'Tonik': 'tonik', 'CIMB': 'cimb', 'ShopeePay': 'shopee', 'SPayLater': 'shopee', 'GrabPay': 'grab', 'PayPal': 'paypal', 'BDO': 'bdo', 'BDO Credit Card': 'bdo', 'BPI': 'bpi', 'BPI Credit Card': 'bpi', 'BPI Trade': 'bpitrade', 'Metrobank': 'metrobank', 'Metrobank Credit Card': 'metrobank', 'Landbank': 'landbank', 'PNB': 'pnb', 'RCBC': 'rcbc', 'RCBC Credit Card': 'rcbc', 'China Bank': 'chinabank', 'Atome': 'atome', 'BillEase': 'billease', 'Home Credit': 'homecredit', 'IBKR': 'ibkr', 'Security Bank': 'securitybank', 'Security Bank Credit Card': 'securitybank', 'Bank of Commerce': 'bankcom', 'HSBC': 'hsbc', 'HSBC Credit Card': 'hsbc', 'Sterling Bank': 'sterling', 'Veterans Bank': 'veterans', 'DBP': 'dbp', 'Standard Chartered': 'stanchart', 'Komo': 'komo', 'Netbank': 'netbank', 'OFBank': 'ofbank', 'Wise': 'wise', 'Payoneer': 'payoneer', 'Lazada Wallet': 'lazada', 'PalawanPay': 'palawanpay', 'DiskarTech': 'diskartech', 'SSS': 'sss', 'SSS Salary Loan': 'sss', 'Binance': 'binance', 'PDAX': 'pdax', 'Tiger Brokers': 'tiger', 'eToro': 'etoro', 'Tala': 'tala', 'Cashalo': 'cashalo', 'JuanHand': 'juanhand' };
 TEMPLATES.forEach(t => { t.logo = LOGO_FOR[t.name] || null; });
 const badgeHTML = (a) => {
   if (a.logo) return `<span class="ico logo"><img src="icons/brands/${encodeURIComponent(a.logo)}.png" alt="" draggable="false"></span>`;
@@ -279,11 +320,11 @@ function buildShell() {
   $('#views').innerHTML = TABS.map(t => `<div class="view" id="v-${t.id}" style="--accent:${t.color}"></div>`).join('');
   $('#app').insertAdjacentHTML('beforeend', `<div class="pop-scrim" id="popScrim" data-action="menu-close"></div>
     <div class="pop-menu" id="popMenu" role="menu">
-      ${[['add-expense', 'minus', 'Add expense', 'Log what you spent', '#A4553F'],
-         ['add-income', 'plus', 'Add income', 'Salary, sales, gifts', '#3D8B66'],
+      ${[['add-income', 'plus', 'Add income', 'Salary, sales, gifts', '#3D8B66'],
          ['add-account', 'bank', 'Add account', 'GCash, banks, cards, loans', '#1D5541'],
          ['add-asset', 'assets', 'Add asset', 'Car, property, stocks, business', '#2F7A5B'],
-         ['quick-update', 'swap', 'Update balances', 'Edit every balance at once', '#4C9A74']]
+         ['quick-update', 'swap', 'Update balances', 'Edit every balance at once', '#4C9A74'],
+         ['add-expense', 'minus', 'Add expense', 'Log what you spent', '#8A4A35']]
         .map(([a, ic, t, sub, c], i) => `<button class="pm-item" data-action="${a}" style="--c:${c};--i:${i}"><span class="pm-ico">${ICONS[ic]}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}
     </div>`);
   const tabBtn = t => `<button class="tab" data-tab="${t.id}" style="--c:${t.color}"><span class="tab-ico">${ICONS[t.id]}</span><span>${t.label}</span></button>`;
@@ -379,11 +420,12 @@ function renderOverview(anim) {
     if (t.invest) groups.push({ label: 'Investments', v: t.invest });
     for (const [k, v] of Object.entries(t.byCat)) if (v) groups.push({ label: CATS[k]?.label || k, v });
     groups.sort((a, b) => b.v - a.v);
-    const SHADES = ['#1D5541', '#3D8B66', '#7DBB97', '#A9D3B8', '#5E7F70', '#CFE6D6', '#2B6E52', '#94B8A4'];
+    const SHADES = ['#1D5541', '#3D8B66', '#7DA68C', '#A9C4B2', '#5E7F70', '#C6D6CA', '#2B6E52', '#94AE9F'];
     groups.forEach((g, i) => g.color = SHADES[i % SHADES.length]);
     const pos = groups.filter(g => g.v > 0); const sum = pos.reduce((a, g) => a + g.v, 0) || 1;
     body = `<div class="${anim ? 'stagger' : ''}">
-      <div class="section"><div class="card chart-card">
+      ${holdings()}
+      <div class="section"><div class="section-head"><span>Net worth over time</span></div><div class="card chart-card">
         <div class="chart-head"><div class="big num" id="chartVal">${money(t.net)}</div><div class="small" id="chartLbl">Today</div></div>
         <div class="chart" id="chart"></div>
         ${segHTML('range', [['1W', '1W'], ['1M', '1M'], ['3M', '3M'], ['1Y', '1Y'], ['ALL', 'All']], range)}
@@ -393,19 +435,15 @@ function renderOverview(anim) {
           <div class="donut-wrap">${donutSVG(pos, sum)}<div class="donut-c"><div class="num">${money(sum, { compact: true })}</div><small>Total assets</small></div></div>
           <div class="list legend">
             ${groups.map(g => `<div class="row"><span class="dotc" style="background:${g.color}"></span><div class="main"><div class="t">${esc(g.label)}</div></div><div class="v num">${money(g.v)}<div class="s">${g.v > 0 ? (g.v / sum * 100).toFixed(1) + '%' : ''}</div></div></div>`).join('')}
-            ${t.liab ? `<div class="row"><span class="dotc" style="background:var(--red)"></span><div class="main"><div class="t">Liabilities</div></div><div class="v num neg">−${money(t.liab).replace('-', '')}</div></div>` : ''}
+            ${t.liab ? `<div class="row"><span class="dotc" style="background:#8A4A35"></span><div class="main"><div class="t">Liabilities</div></div><div class="v num neg">−${money(t.liab).replace('-', '')}</div></div>` : ''}
           </div>
         </div>
-        ${t.excludedCount ? `<div class="section-foot">${t.excludedCount} asset${t.excludedCount > 1 ? 's' : ''} worth ${money(t.excluded)} ${t.excludedCount > 1 ? 'are' : 'is'} not counted in net worth.</div>` : ''}
       </div>
-      ${topList()}
     </div>`;
   }
   const hr = new Date().getHours();
   const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const quick = `<div class="quick ${anim ? 'stagger' : ''}">${[['add-expense', 'minus', 'Add', 'Expense'], ['add-income', 'plus', 'Add', 'Income'], ['add-account', 'bank', 'New', 'Account'], ['quick-update', 'swap', 'Update', 'Balances']]
-    .map(([a, ic, k, l], i) => `<button class="qa ${i === 0 ? 'iris' : ''}" data-action="${a}"><span class="qa-ico">${ICONS[ic]}</span><small>${k}</small><b>${l}</b></button>`).join('')}</div>`;
-  return `${nav(greet, eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Here’s where your money stands today</p>
+  return `${nav(greet, eyeBtn())}<p class="subtitle">Here’s where your money stands today</p>
     <div class="hero ${anim ? '' : 'no-sheen'}">${OWL('hero-owl')}
       <div class="hero-top"><span class="hero-label">Total Net Worth</span>${eye}</div>
       <div class="hero-value num" id="heroVal">${moneyHTML(shownNet ?? t.net)}</div>
@@ -415,7 +453,29 @@ function renderOverview(anim) {
         <div class="hero-stat"><div class="k">Liabilities</div><div class="n num">${t.liab ? '−' + money(t.liab) : money(0)}</div></div>
       </div>
     </div>
-    ${quick}${install}${body}`;
+    ${install}${body}`;
+}
+function holdRow(kind, x) {
+  const isAcct = kind === 'account';
+  const m = isAcct ? (TYPES[x.type] || TYPES.bank) : (CATS[x.category] || CATS.other);
+  const amt = +(isAcct ? x.balance : x.value) || 0, php = toPHP(amt, x.currency);
+  const liab = isAcct && m.liability, off = !isAcct && !x.include;
+  const ico = isAcct ? badgeHTML(x) : `<span class="ico" style="background:${m.color}">${ICONS[m.icon]}</span>`;
+  const sub = [isAcct ? (x.institution && x.institution !== x.name ? x.institution : m.label) : m.label, off ? 'Not counted' : '', x.currency !== state.currency ? x.currency : ''].filter(Boolean).join(' · ');
+  return `<button class="row hold ${off ? 'excluded' : ''}" data-action="edit-${kind}" data-id="${x.id}">${ico}
+    <div class="main"><div class="t">${esc(x.name)}</div><div class="s">${esc(sub)}</div></div>
+    <div class="v num ${liab ? 'neg' : ''}">${liab ? '−' : ''}${money(php)}</div></button>`;
+}
+function holdings() {
+  const val = (kind) => (x) => toPHP(+(kind === 'account' ? x.balance : x.value) || 0, x.currency);
+  const own = state.accounts.filter(a => !TYPES[a.type]?.liability).sort((a, b) => val('account')(b) - val('account')(a));
+  const owe = state.accounts.filter(a => TYPES[a.type]?.liability).sort((a, b) => val('account')(b) - val('account')(a));
+  const ast = state.assets.slice().sort((a, b) => (b.include - a.include) || val('asset')(b) - val('asset')(a));
+  const t = totals();
+  const block = (title, total, rows, neg) => rows ? `<div class="section"><div class="section-head"><span>${title}</span><span class="num">${neg ? '−' : ''}${money(total)}</span></div><div class="card list">${rows}</div></div>` : '';
+  return block('Accounts', t.liquid + t.invest, own.map(a => holdRow('account', a)).join(''))
+    + block('Assets', t.assets, ast.map(a => holdRow('asset', a)).join(''))
+    + block('Owed', t.liab, owe.map(a => holdRow('account', a)).join(''), true);
 }
 function donutSVG(parts, sum) {
   const R = 58, C = 2 * Math.PI * R, gap = parts.length > 1 ? 3 : 0;
@@ -562,10 +622,12 @@ function weekBars() {
   return `<div class="week">${out.map((o, i) => `<div class="wk ${o.today ? 'today' : ''}"><i style="--h:${o.v == null ? 6 : Math.max(10, (o.v - lo) / ((hi - lo) || 1) * 100)}%;animation-delay:${i * 50}ms"></i><span>${o.l}</span></div>`).join('')}</div>`;
 }
 function renderAccounts(anim) {
-  const owlBanner = (label, val) => `<div class="mascot-band ${anim ? 'enter' : ''}">${OWL('peek')}
-    <div class="mascot-card"><div class="k">${label}</div><div class="v num">${val}</div>
-    <button class="hero-eye mini" data-action="toggle-hidden" aria-label="Hide balances">${state.hidden ? ICONS.eyeoff : ICONS.eye}</button></div></div>`;
-  if (!state.accounts.length && !state.assets.length) return `${nav('Wallet', addBtn('add-menu'))}<p class="subtitle">Your accounts and everything you own</p>
+  const owlBanner = (label, val) => { const tt = totals(); return `<div class="nw-card ${anim ? 'enter' : ''}">
+    <div class="nw-top"><span class="nw-k">${label}</span><button class="nw-eye" data-action="toggle-hidden" aria-label="Hide balances">${state.hidden ? ICONS.eyeoff : ICONS.eye}</button></div>
+    <div class="nw-v num">${val}</div>
+    <div class="nw-row"><div><small>Accounts</small><b class="num">${money(tt.liquid + tt.invest, { compact: true })}</b></div><div><small>Assets</small><b class="num">${money(tt.assets, { compact: true })}</b></div><div><small>Owed</small><b class="num">${tt.liab ? '−' : ''}${money(tt.liab, { compact: true })}</b></div></div>
+    ${OWL('nw-owl')}</div>`; };
+  if (!state.accounts.length && !state.assets.length) return `${nav('Wallet', addBtn('add-menu'))}<p class="subtitle">Accounts and assets</p>
     <div class="empty ${anim ? 'stagger' : ''}">${OWL('big')}<h3>Your wallet is empty</h3>
     <p>Add GCash, Maya, BDO, BPI and more — plus cars, property or shares. There’s no limit.</p>
     <button class="btn tactile" data-action="add-account">Add account</button><div style="height:12px"></div>
@@ -576,13 +638,9 @@ function renderAccounts(anim) {
   const ch = changeOver(7);
   const insight = ch ? (ch.diff >= 0 ? `You’re up <b>${state.hidden ? '••' : money(ch.diff)}</b> ${ch.label}. Nice — keep it going.` : `You’re down <b>${state.hidden ? '••' : money(-ch.diff)}</b> ${ch.label}. A quick review might help.`)
     : `Update balances regularly and Pip will track your trend here.`;
-  return `${nav('Wallet', eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Your accounts and everything you own</p>
+  return `${nav('Wallet', eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Accounts and assets</p>
     ${owlBanner('Net worth', moneyHTML(t.net))}
     <div class="${anim ? 'stagger' : ''}">
-    <div class="section duo">
-      <div class="card tip"><div class="tip-k">Pip says</div><p>${insight}</p></div>
-      <div class="card wkcard"><div class="tip-k muted">This week</div>${weekBars()}</div>
-    </div>
     <div class="section block-head"><div><h2>Accounts</h2><p>${state.accounts.length} account${state.accounts.length === 1 ? '' : 's'} · ${t.liab ? '−' + money(t.liab) + ' owed' : 'nothing owed'}</p></div>
       <div class="vt"><button data-action="acct-view" data-v="grid" class="${grid ? 'on' : ''}" aria-label="Cards"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button><button data-action="acct-view" data-v="list" class="${grid ? '' : 'on'}" aria-label="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
     ${grid ? `<div class="section agrid">${state.accounts.map(accountCard).join('')}
@@ -610,7 +668,7 @@ function assetRow(a) {
 }
 function assetsSection() {
   const t = totals();
-  const head = `<div class="section block-head"><div><h2>Other assets</h2><p>${state.assets.length ? `${money(t.assets)} counted${t.excludedCount ? ` · ${money(t.excluded)} not counted` : ''}` : 'Cars, property, stocks, business stakes…'}</p></div>
+  const head = `<div class="section block-head"><div><h2>Other assets</h2><p>${state.assets.length ? `${money(t.assets, { compact: true })} counted${t.excludedCount ? ` · ${money(t.excluded, { compact: true })} excluded` : ''}` : 'Cars, property, stocks, business stakes…'}</p></div>
     <button class="mini-add" data-action="add-asset" aria-label="Add asset">${ICONS.plus}</button></div>`;
   if (!state.assets.length) return `${head}<div class="section"><button class="asset-empty" data-action="add-asset">
     <span class="ae-icons">${['home', 'car', 'stocks', 'briefcase'].map((k, i) => `<span class="ico" style="background:${Object.values(CATS)[i].color}">${ICONS[k]}</span>`).join('')}</span>
@@ -749,22 +807,22 @@ function renderSettings(anim) {
   return `${nav('Settings')}
     <div class="${anim ? 'stagger' : ''}">
     <div class="section"><div class="section-head"><span>Currency</span></div><div class="card">
-      <div class="set-row static"><span class="ico" style="background:#30B94D">${ICONS.globe}</span><span class="lbl">Display in</span>${segHTML('currency', [['PHP', '₱ PHP'], ['USD', '$ USD']], state.currency, 'in-form')}</div>
-      <div class="set-row static"><span class="ico" style="background:#0A84FF">${ICONS.swap}</span><span class="lbl">1 USD =</span><span class="val">₱</span><input class="rate num" id="rate" inputmode="decimal" value="${state.usdRate}" aria-label="Pesos per US dollar"></div>
+      <div class="set-row static"><span class="ico" style="background:#1D5541">${ICONS.globe}</span><span class="lbl">Display in</span>${segHTML('currency', [['PHP', '₱ PHP'], ['USD', '$ USD']], state.currency, 'in-form')}</div>
+      <div class="set-row static"><span class="ico" style="background:#2F7A5B">${ICONS.swap}</span><span class="lbl">Exchange rate</span><label class="rate-box"><span>$1 = ₱</span><input class="rate num" id="rate" inputmode="decimal" value="${state.usdRate}" aria-label="Pesos per US dollar"></label></div>
     </div><div class="section-foot">Set the exchange rate yourself — Worth never connects to the internet, so it can’t fetch live rates.</div></div>
 
     <div class="section"><div class="section-head"><span>Privacy</span></div><div class="card">
-      <div class="set-row static"><span class="ico" style="background:#5E5CE6">${ICONS.eyeoff}</span><span class="lbl">Hide balances</span>${sw(state.hidden, 'toggle-hidden')}</div>
-      <div class="set-row static"><span class="ico" style="background:#34C759">${ICONS.lock}</span><span class="lbl">Stored on this device only</span></div>
+      <div class="set-row static"><span class="ico" style="background:#3D6B57">${ICONS.eyeoff}</span><span class="lbl">Hide balances</span>${sw(state.hidden, 'toggle-hidden')}</div>
+      <div class="set-row static"><span class="ico" style="background:#4E7D66">${ICONS.lock}</span><span class="lbl">Stored on this device only</span></div>
     </div><div class="section-foot">No accounts, no servers, no analytics. The app is blocked from making any network request.</div></div>
 
     <div class="section"><div class="section-head"><span>Data</span></div><div class="card">
-      <button class="set-row" data-action="export"><span class="ico" style="background:#0A84FF">${ICONS.download}</span><span class="lbl">Export Backup</span>${ICONS.chev}</button>
-      <button class="set-row" data-action="import"><span class="ico" style="background:#FF9F0A">${ICONS.upload}</span><span class="lbl">Restore from Backup</span>${ICONS.chev}</button>
-      <button class="set-row red" data-action="erase"><span class="ico" style="background:#FF453A">${ICONS.trash}</span><span class="lbl">Erase All Data</span></button>
+      <button class="set-row" data-action="export"><span class="ico" style="background:#1D5541">${ICONS.download}</span><span class="lbl">Export Backup</span>${ICONS.chev}</button>
+      <button class="set-row" data-action="import"><span class="ico" style="background:#4E7D66">${ICONS.upload}</span><span class="lbl">Restore from Backup</span>${ICONS.chev}</button>
+      <button class="set-row red" data-action="erase"><span class="ico" style="background:#8A4A35">${ICONS.trash}</span><span class="lbl">Erase All Data</span></button>
     </div><div class="section-foot">Back up regularly. If you delete the app from your Home Screen, its data is deleted too.</div></div>
 
-    <div class="section-foot" style="text-align:center;padding:24px 16px">Worth 1.0 · ${state.accounts.length} accounts · ${state.assets.length} assets</div>
+    <div class="section-foot" style="text-align:center;padding:24px 16px">Worth 1.0 · ${state.accounts.length} accounts · ${state.assets.length} assets · ${state.tx.length} entries</div>
     </div>`;
 }
 
