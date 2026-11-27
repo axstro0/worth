@@ -48,6 +48,7 @@ const ICONS = {
   arrowdown: I('<path d="M12 5v14M5 12l7 7 7-7"/>', 'stroke-width="2.2"'),
   chevL: I('<path d="M15 5l-7 7 7 7"/>', 'stroke-width="2.4"'),
   chevR: I('<path d="M9 5l7 7-7 7"/>', 'stroke-width="2.4"'),
+  handcoin: I('<circle cx="15" cy="7" r="3.5"/><path d="M2 15h4l4 2h5a1.5 1.5 0 0 0 0-3h-3M6 21l3-2h7l5-4a1.6 1.6 0 0 0-2.2-2.3L15 15"/>'),
   share: I('<path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
 };
 
@@ -67,6 +68,7 @@ const CATS = {
   business:    { label: 'Business Stake',  color: '#4E7D66', icon: 'briefcase' },
   crypto:      { label: 'Crypto',          color: '#6F8F4E', icon: 'coin' },
   collectible: { label: 'Collectible',     color: '#5E7F70', icon: 'gem' },
+  receivable:  { label: 'Receivable',      color: '#3F6F5A', icon: 'handcoin' },
   other:       { label: 'Other',           color: '#7C9486', icon: 'box' },
 };
 const XCATS = {
@@ -91,7 +93,7 @@ const NAME_HINTS = {
   bank: 'e.g. BDO Savings', ewallet: 'e.g. GCash', cash: 'e.g. Wallet', investment: 'e.g. MP2 Savings',
   credit: 'e.g. BPI Visa', loan: 'e.g. Car Loan',
   property: 'e.g. Condo in Makati', vehicle: 'e.g. Toyota Vios 2021', stocks: 'e.g. Jollibee (JFC) shares',
-  business: 'e.g. 20% of ABC Corp.', company: 'e.g. ABC Trading Inc. (your share)', crypto: 'e.g. Bitcoin', collectible: 'e.g. Rolex Submariner', other: 'e.g. Equipment',
+  business: 'e.g. 20% of ABC Corp.', company: 'e.g. ABC Trading Inc. (your share)', crypto: 'e.g. Bitcoin', collectible: 'e.g. Rolex Submariner', receivable: 'e.g. Loan to a friend, unpaid invoice', other: 'e.g. Equipment',
 };
 
 /* ---------------- Account templates ----------------
@@ -104,7 +106,7 @@ const TEMPLATES = [
   T('ShopeePay', 'ewallet', '#EE4D2D', 'SP', 'E-Wallets'),
   T('GrabPay', 'ewallet', '#00B14F', 'GP', 'E-Wallets'),
   T('Coins.ph', 'ewallet', '#1E63D6', 'C', 'E-Wallets'),
-  T('Lazada Wallet', 'ewallet', '#0F146D', 'LZ', 'E-Wallets', 'Lazada'),
+  T('Lazada', 'ewallet', '#0F146D', 'LZ', 'E-Wallets', 'Lazada'),
   T('PalawanPay', 'ewallet', '#0B7A3E', 'PP', 'E-Wallets'),
   T('DiskarTech', 'ewallet', '#E4002B', 'DT', 'E-Wallets', 'RCBC'),
   T('PayPal', 'ewallet', '#003087', 'P', 'E-Wallets'),
@@ -186,14 +188,15 @@ const TEMPLATES = [
   T('Cash on Hand', 'cash', '#3D8B66', null, 'Other', ''),
   T('Savings Jar', 'cash', '#2F7A5B', null, 'Other', ''),
 ];
-const LOGO_FOR = { 'GCash': 'gcash', 'GInvest': 'gcash', 'GCredit': 'gcash', 'GoTyme': 'gotyme', 'MariBank': 'maribank', 'Tonik': 'tonik', 'CIMB': 'cimb', 'ShopeePay': 'shopee', 'SPayLater': 'shopee', 'GrabPay': 'grab', 'PayPal': 'paypal', 'BDO': 'bdo', 'BDO Credit Card': 'bdo', 'BPI': 'bpi', 'BPI Credit Card': 'bpi', 'BPI Trade': 'bpitrade', 'Metrobank': 'metrobank', 'Metrobank Credit Card': 'metrobank', 'Landbank': 'landbank', 'PNB': 'pnb', 'RCBC': 'rcbc', 'RCBC Credit Card': 'rcbc', 'China Bank': 'chinabank', 'Atome': 'atome', 'BillEase': 'billease', 'Home Credit': 'homecredit', 'IBKR': 'ibkr', 'Security Bank': 'securitybank', 'Security Bank Credit Card': 'securitybank', 'Bank of Commerce': 'bankcom', 'HSBC': 'hsbc', 'HSBC Credit Card': 'hsbc', 'Sterling Bank': 'sterling', 'Veterans Bank': 'veterans', 'DBP': 'dbp', 'Standard Chartered': 'stanchart', 'Komo': 'komo', 'Netbank': 'netbank', 'OFBank': 'ofbank', 'Wise': 'wise', 'Payoneer': 'payoneer', 'Lazada Wallet': 'lazada', 'PalawanPay': 'palawanpay', 'DiskarTech': 'diskartech', 'SSS': 'sss', 'SSS Salary Loan': 'sss', 'Binance': 'binance', 'PDAX': 'pdax', 'Tiger Brokers': 'tiger', 'eToro': 'etoro', 'Tala': 'tala', 'Cashalo': 'cashalo', 'JuanHand': 'juanhand' };
+const LOGO_FOR = { 'GCash': 'gcash', 'GInvest': 'gcash', 'GCredit': 'gcash', 'GoTyme': 'gotyme', 'MariBank': 'maribank', 'Tonik': 'tonik', 'CIMB': 'cimb', 'ShopeePay': 'shopee', 'SPayLater': 'shopee', 'GrabPay': 'grab', 'PayPal': 'paypal', 'BDO': 'bdo', 'BDO Credit Card': 'bdo', 'BPI': 'bpi', 'BPI Credit Card': 'bpi', 'BPI Trade': 'bpitrade', 'Metrobank': 'metrobank', 'Metrobank Credit Card': 'metrobank', 'Landbank': 'landbank', 'PNB': 'pnb', 'RCBC': 'rcbc', 'RCBC Credit Card': 'rcbc', 'China Bank': 'chinabank', 'Atome': 'atome', 'BillEase': 'billease', 'Home Credit': 'homecredit', 'IBKR': 'ibkr', 'Security Bank': 'securitybank', 'Security Bank Credit Card': 'securitybank', 'Bank of Commerce': 'bankcom', 'HSBC': 'hsbc', 'HSBC Credit Card': 'hsbc', 'Sterling Bank': 'sterling', 'Veterans Bank': 'veterans', 'DBP': 'dbp', 'Standard Chartered': 'stanchart', 'Komo': 'komo', 'Netbank': 'netbank', 'OFBank': 'ofbank', 'Wise': 'wise', 'Payoneer': 'payoneer', 'Lazada': 'lazada', 'PalawanPay': 'palawanpay', 'DiskarTech': 'diskartech', 'SSS': 'sss', 'SSS Salary Loan': 'sss', 'Binance': 'binance', 'PDAX': 'pdax', 'Tiger Brokers': 'tiger', 'eToro': 'etoro', 'Tala': 'tala', 'Cashalo': 'cashalo', 'JuanHand': 'juanhand' };
 TEMPLATES.forEach(t => { t.logo = LOGO_FOR[t.name] || null; });
+TEMPLATES.forEach(t => { if (/^Maya/.test(t.name)) { t.color = '#0B0B0B'; t.fg = '#00D17F'; t.badge = 'm'; } });
 const badgeHTML = (a) => {
   if (a.logo) return `<span class="ico logo"><img src="icons/brands/${encodeURIComponent(a.logo)}.png" alt="" draggable="false"></span>`;
   const m = TYPES[a.type] || TYPES.bank;
   if (a.badge) {
     const fs = a.badge.length >= 3 ? 10 : a.badge.length === 2 ? 13 : 17;
-    return `<span class="ico badge" style="background:${a.color || m.color};font-size:${fs}px">${esc(a.badge)}</span>`;
+    return `<span class="ico badge ${a.fg ? 'fgm' : ''}" style="background:${a.color || m.color};color:${a.fg || '#fff'};font-size:${fs}px">${esc(a.badge)}</span>`;
   }
   return `<span class="ico" style="background:${a.color || m.color}">${ICONS[m.icon]}</span>`;
 };
@@ -223,7 +226,7 @@ function cheer() {
 const KEY = 'worth.v1';
 const defaults = () => ({
   tx: [],
-  version: 1, currency: 'PHP', usdRate: 58, hidden: false, acctView: 'grid', accounts: [], assets: [], history: [], installDismissed: false,
+  version: 1, theme: 'auto', name: '', currency: 'PHP', usdRate: 58, hidden: false, acctView: 'grid', accounts: [], assets: [], history: [], installDismissed: false,
 });
 function load() {
   try {
@@ -442,7 +445,7 @@ function renderOverview(anim) {
     </div>`;
   }
   const hr = new Date().getHours();
-  const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const greet = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (state.name ? ', ' + esc(state.name.split(' ')[0]) : '');
   return `${nav(greet, eyeBtn())}<p class="subtitle">Here’s where your money stands today</p>
     <div class="hero ${anim ? '' : 'no-sheen'}">${OWL('hero-owl')}
       <div class="hero-top"><span class="hero-label">Total Net Worth</span>${eye}</div>
@@ -806,6 +809,14 @@ function renderSettings(anim) {
   const sw = (on, action) => `<button class="switch ${on ? 'on' : ''}" data-action="${action}"></button>`;
   return `${nav('Settings')}
     <div class="${anim ? 'stagger' : ''}">
+    <div class="section"><div class="section-head"><span>You</span></div><div class="card">
+      <div class="set-row static"><span class="ico" style="background:#17442F">${ICONS.users}</span><span class="lbl">Your name</span><input class="name-in" id="nameIn" value="${esc(state.name || '')}" placeholder="Add name" maxlength="30" autocomplete="off"></div>
+    </div><div class="section-foot">Used for your greeting on Home. Stays on this device.</div></div>
+
+    <div class="section"><div class="section-head"><span>Appearance</span></div><div class="card">
+      <div class="set-row static"><span class="ico" style="background:#24493A">${ICONS.eye}</span><span class="lbl">Theme</span>${segHTML('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], state.theme || 'auto', 'in-form theme-seg')}</div>
+    </div></div>
+
     <div class="section"><div class="section-head"><span>Currency</span></div><div class="card">
       <div class="set-row static"><span class="ico" style="background:#1D5541">${ICONS.globe}</span><span class="lbl">Display in</span>${segHTML('currency', [['PHP', '₱ PHP'], ['USD', '$ USD']], state.currency, 'in-form')}</div>
       <div class="set-row static"><span class="ico" style="background:#2F7A5B">${ICONS.swap}</span><span class="lbl">Exchange rate</span><label class="rate-box"><span>$1 = ₱</span><input class="rate num" id="rate" inputmode="decimal" value="${state.usdRate}" aria-label="Pesos per US dollar"></label></div>
@@ -932,9 +943,10 @@ function readForm(root) {
 
 function templatePicker() {
   const groups = [...new Set(TEMPLATES.map(t => t.group))];
-  openSheet(`<div class="sheet-nav"><button class="nav-btn" data-action="close-sheet">Cancel</button><span class="ttl">Add Account</span><span style="width:60px"></span></div>
+  openSheet(`${formTop('Add Account')}
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tplSearch" placeholder="Search banks, e-wallets, cards" autocomplete="off"></div>
     <div class="section" style="margin-top:12px"><div class="card list">
+      <button class="row" data-action="add-receivable"><span class="ico" style="background:#3F6F5A">${ICONS.handcoin}</span><div class="main"><div class="t">Receivable</div><div class="s">Money someone owes you</div></div>${ICONS.chev}</button>
       <button class="row" data-action="pick-template" data-i="-1"><span class="ico" style="background:var(--tint)">${ICONS.plus}</span><div class="main"><div class="t">Custom Account</div><div class="s">Any bank, wallet, card or loan</div></div>${ICONS.chev}</button>
     </div></div>
     ${groups.map(g => `<div class="section tpl-group"><div class="section-head"><span>${g}</span></div><div class="tpl-grid">
@@ -992,7 +1004,7 @@ function wirePreview(root, kind, base) {
 const curSeg = (cur) => segHTML('cur', [['PHP', '₱  PHP'], ['USD', '$  USD']], cur, 'in-form pills');
 
 function accountForm(acc, preset) {
-  const a = acc || { type: preset?.type || 'bank', currency: state.currency, balance: 0, name: preset?.name || '', institution: preset?.inst || '', color: preset?.color, badge: preset?.badge, logo: preset?.logo };
+  const a = acc || { type: preset?.type || 'bank', currency: state.currency, balance: 0, name: preset?.name || '', institution: preset?.inst || '', color: preset?.color, badge: preset?.badge, logo: preset?.logo, fg: preset?.fg };
   const liab = TYPES[a.type]?.liability;
   openSheet(`${formTop(acc ? 'Edit Account' : 'New Account')}
     ${previewCard('account')}
@@ -1016,15 +1028,15 @@ function accountForm(acc, preset) {
     save: (root) => {
       const f = readForm(root);
       if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the account a name'); return false; }
-      const rec = { id: acc?.id || uid(), name: f.name, type: f.type, currency: f.currency, balance: f.amount, institution: f.institution, color: a.color, badge: a.badge, logo: a.logo || null, createdAt: acc?.createdAt || Date.now(), updatedAt: Date.now() };
+      const rec = { id: acc?.id || uid(), name: f.name, type: f.type, currency: f.currency, balance: f.amount, institution: f.institution, color: a.color, badge: a.badge, logo: a.logo || null, fg: a.fg || null, createdAt: acc?.createdAt || Date.now(), updatedAt: Date.now() };
       if (acc) Object.assign(acc, rec); else { state.accounts.push(rec); setTimeout(cheer, 350); }
       toast(acc ? 'Account updated' : 'Account added');
       return true;
     },
   });
 }
-function assetForm(asset) {
-  const a = asset || { category: 'property', currency: state.currency, value: 0, name: '', include: true, notes: '' };
+function assetForm(asset, presetCat) {
+  const a = asset || { category: presetCat || 'property', currency: state.currency, value: 0, name: '', include: true, notes: '' };
   openSheet(`${formTop(asset ? 'Edit Asset' : 'New Asset')}
     ${previewCard('asset')}
     <div class="form">
@@ -1101,6 +1113,7 @@ const actions = {
   'add-account': () => swapSheet(() => templatePicker()),
   'pick-template': (el) => { const t = TEMPLATES[+el.dataset.i]; swapSheet(() => accountForm(null, t)); },
   'add-asset': () => swapSheet(() => assetForm()),
+  'add-receivable': () => swapSheet(() => assetForm(null, 'receivable')),
   'add-expense': () => swapSheet(() => txForm('expense')),
   'add-income': () => swapSheet(() => txForm('income')),
   'edit-tx': (el) => { const x = state.tx.find(z => z.id === el.dataset.id); if (x) swapSheet(() => txForm(x.kind, x)); },
@@ -1148,6 +1161,7 @@ document.addEventListener('click', (e) => {
     const g = seg.closest('.seg').dataset.seg, v = seg.dataset.val;
     seg.closest('.seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); placeThumb(seg.closest('.seg'));
     if (g === 'range') { range = v; drawChart(true); }
+    if (g === 'theme') { state.theme = v; applyTheme(); save(); return; }
     if (g === 'currency') { state.currency = v; shownNet = null; animate.add('overview'); setTimeout(commit, 220); }
     return;
   }
@@ -1159,6 +1173,7 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'nameIn') { state.name = e.target.value.trim(); commit(); toast(state.name ? `Hi, ${state.name.split(' ')[0]}!` : 'Name removed'); return; }
   if (e.target.id === 'rate') {
     const r = parseAmt(e.target.value);
     if (r > 0) { state.usdRate = r; commit(); toast(`1 USD = ₱${r}`); } else e.target.value = state.usdRate;
@@ -1193,7 +1208,7 @@ function importData() {
         const d = JSON.parse(r.result);
         if (!Array.isArray(d.accounts) || !Array.isArray(d.assets)) throw new Error('bad');
         if (!confirm(`Replace current data with this backup (${d.accounts.length} accounts, ${d.assets.length} assets)?`)) return;
-        const keep = ['version', 'currency', 'usdRate', 'hidden', 'acctView', 'accounts', 'assets', 'history', 'installDismissed', 'tx'];
+        const keep = ['version', 'theme', 'name', 'currency', 'usdRate', 'hidden', 'acctView', 'accounts', 'assets', 'history', 'installDismissed', 'tx'];
         state = Object.assign(defaults(), Object.fromEntries(keep.filter(k => k in d).map(k => [k, d[k]])));
         shownNet = null; animate.add(current); commit(); toast('Backup restored');
       } catch { toast('That file isn’t a Worth backup'); }
@@ -1203,7 +1218,19 @@ function importData() {
   inp.click();
 }
 
+/* ---------------- Theme ---------------- */
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const t = state.theme || 'auto';
+  const dark = t === 'dark' || (t === 'auto' && darkMQ.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#080C0A' : '#EEF1EA'));
+  requestAnimationFrame(() => drawChart(false));
+}
+darkMQ.addEventListener?.('change', () => { if ((state.theme || 'auto') === 'auto') applyTheme(); });
+
 /* ---------------- Boot ---------------- */
+applyTheme();
 buildShell();
 snapshot();
 renderAll();
