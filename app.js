@@ -227,12 +227,12 @@ const isStandalone = window.navigator.standalone === true || matchMedia('(displa
 
 /* ---------------- Tabs & views ---------------- */
 const TABS = [
-  { id: 'overview', label: 'Home', color: '#5B6CFF', render: renderOverview },
-  { id: 'accounts', label: 'Accounts', color: '#0FA896', render: renderAccounts },
-  { id: 'assets', label: 'Assets', color: '#F59E0B', render: renderAssets },
-  { id: 'settings', label: 'Settings', color: '#8B5CF6', render: renderSettings },
+  { id: 'overview', label: 'Home', color: '#1F5C45', render: renderOverview },
+  { id: 'accounts', label: 'Wallet', color: '#1F5C45', render: renderAccounts },
+  { id: 'settings', label: 'Settings', color: '#1F5C45', render: renderSettings },
 ];
 let current = (() => { try { return localStorage.getItem('worth.tab') || 'overview'; } catch { return 'overview'; } })();
+if (current === 'assets') current = 'accounts';
 if (!TABS.find(t => t.id === current)) current = 'overview';
 const animate = new Set(TABS.map(t => t.id)); // views that should play entrance animations on next render
 
@@ -240,14 +240,16 @@ function buildShell() {
   $('#views').innerHTML = TABS.map(t => `<div class="view" id="v-${t.id}" style="--accent:${t.color}"></div>`).join('');
   $('#app').insertAdjacentHTML('beforeend', `<div class="pop-scrim" id="popScrim" data-action="menu-close"></div>
     <div class="pop-menu" id="popMenu" role="menu">
-      ${[['add-account', 'bank', 'Add account', 'GCash, banks, cards, loans', '#12B5A0'],
-         ['add-asset', 'assets', 'Add asset', 'Car, property, stocks, business', '#F59E0B'],
-         ['quick-update', 'swap', 'Update balances', 'Edit every balance at once', '#5B6CFF'],
-         ['export', 'download', 'Back up data', 'Save a copy to Files', '#8B5CF6']]
+      ${[['add-account', 'bank', 'Add account', 'GCash, banks, cards, loans', '#1D5541'],
+         ['add-asset', 'assets', 'Add asset', 'Car, property, stocks, business', '#2F7A5B'],
+         ['quick-update', 'swap', 'Update balances', 'Edit every balance at once', '#4C9A74'],
+         ['export', 'download', 'Back up data', 'Save a copy to Files', '#7FB89A']]
         .map(([a, ic, t, sub, c], i) => `<button class="pm-item" data-action="${a}" style="--c:${c};--i:${i}"><span class="pm-ico">${ICONS[ic]}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}
     </div>`);
-  $('#tabbar').innerHTML = `<span class="tab-ind" id="tabInd"></span>` + TABS.map(t => `<button class="tab" data-tab="${t.id}" style="--c:${t.color}"><span class="tab-ico">${ICONS[t.id]}</span><span>${t.label}</span></button>`).join('')
-    + `<button class="tab tab-add" data-action="add-menu" aria-label="Add"><span class="add-orb">${ICONS.plus}</span><span>Add</span></button>`;
+  const tabBtn = t => `<button class="tab" data-tab="${t.id}" style="--c:${t.color}"><span class="tab-ico">${ICONS[t.id]}</span><span>${t.label}</span></button>`;
+  $('#tabbar').innerHTML = `<span class="tab-ind" id="tabInd"></span>` + TABS.slice(0, 2).map(tabBtn).join('')
+    + `<button class="tab tab-add" data-action="add-menu" aria-label="Add"><span class="add-orb">${ICONS.plus}</span></button>`
+    + TABS.slice(2).map(tabBtn).join('');
   addEventListener('resize', moveInd);
   for (const t of TABS) {
     const v = $('#v-' + t.id);
@@ -333,9 +335,12 @@ function renderOverview(anim) {
     </div>`;
   } else {
     const groups = [];
-    if (t.liquid) groups.push({ label: 'Bank & Cash', color: '#0A84FF', v: t.liquid });
-    if (t.invest) groups.push({ label: 'Investments', color: '#5E5CE6', v: t.invest });
-    for (const [k, v] of Object.entries(t.byCat).sort((a, b) => b[1] - a[1])) if (v) groups.push({ label: CATS[k]?.label || k, color: CATS[k]?.color || '#8E8E93', v });
+    if (t.liquid) groups.push({ label: 'Bank & Cash', v: t.liquid });
+    if (t.invest) groups.push({ label: 'Investments', v: t.invest });
+    for (const [k, v] of Object.entries(t.byCat)) if (v) groups.push({ label: CATS[k]?.label || k, v });
+    groups.sort((a, b) => b.v - a.v);
+    const SHADES = ['#1D5541', '#3D8B66', '#7DBB97', '#A9D3B8', '#5E7F70', '#CFE6D6', '#2B6E52', '#94B8A4'];
+    groups.forEach((g, i) => g.color = SHADES[i % SHADES.length]);
     const pos = groups.filter(g => g.v > 0); const sum = pos.reduce((a, g) => a + g.v, 0) || 1;
     body = `<div class="${anim ? 'stagger' : ''}">
       <div class="section"><div class="card chart-card">
@@ -345,7 +350,7 @@ function renderOverview(anim) {
       </div></div>
       <div class="section"><div class="section-head"><span>Breakdown</span></div>
         <div class="card">
-          <div class="stack">${pos.map(g => `<span data-w="${(g.v / sum * 100).toFixed(2)}" style="background:${g.color}"></span>`).join('')}</div>
+          <div class="donut-wrap">${donutSVG(pos, sum)}<div class="donut-c"><div class="num">${money(sum, { compact: true })}</div><small>Total assets</small></div></div>
           <div class="list legend">
             ${groups.map(g => `<div class="row"><span class="dotc" style="background:${g.color}"></span><div class="main"><div class="t">${esc(g.label)}</div></div><div class="v num">${money(g.v)}<div class="s">${g.v > 0 ? (g.v / sum * 100).toFixed(1) + '%' : ''}</div></div></div>`).join('')}
             ${t.liab ? `<div class="row"><span class="dotc" style="background:var(--red)"></span><div class="main"><div class="t">Liabilities</div></div><div class="v num neg">−${money(t.liab).replace('-', '')}</div></div>` : ''}
@@ -356,7 +361,11 @@ function renderOverview(anim) {
       ${topList()}
     </div>`;
   }
-  return `${nav('Net Worth', eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Everything you own, in one place</p>
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const quick = `<div class="quick ${anim ? 'stagger' : ''}">${[['add-account', 'bank', 'Account'], ['add-asset', 'assets', 'Asset'], ['quick-update', 'swap', 'Update'], ['export', 'download', 'Back up']]
+    .map(([a, ic, l]) => `<button class="qa" data-action="${a}"><span class="qa-ico">${ICONS[ic]}</span><span>${l}</span></button>`).join('')}</div>`;
+  return `${nav(greet, eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Here’s where your money stands today</p>
     <div class="hero ${anim ? '' : 'no-sheen'}">${OWL('hero-owl')}
       <div class="hero-top"><span class="hero-label">Total Net Worth</span>${eye}</div>
       <div class="hero-value num" id="heroVal">${money(shownNet ?? t.net)}</div>
@@ -366,7 +375,17 @@ function renderOverview(anim) {
         <div class="hero-stat"><div class="k">Liabilities</div><div class="n num">${t.liab ? '−' + money(t.liab) : money(0)}</div></div>
       </div>
     </div>
-    ${install}${body}`;
+    ${quick}${install}${body}`;
+}
+function donutSVG(parts, sum) {
+  const R = 58, C = 2 * Math.PI * R, gap = parts.length > 1 ? 3 : 0;
+  let off = 0;
+  const arcs = parts.map(g => {
+    const len = Math.max(0, g.v / sum * C - gap);
+    const el = `<circle class="arc" r="${R}" cx="80" cy="80" stroke="${g.color}" data-len="${len.toFixed(2)}" stroke-dasharray="0 ${C}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;
+    off += g.v / sum * C; return el;
+  }).join('');
+  return `<svg class="donut" viewBox="0 0 160 160" data-c="${C}"><circle r="${R}" cx="80" cy="80" class="donut-track"/>${arcs}</svg>`;
 }
 function topList() {
   const items = [
@@ -412,7 +431,7 @@ function mountOverview(anim) {
   }
   // breakdown bar
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    document.querySelectorAll('.stack span').forEach(s => s.style.width = s.dataset.w + '%');
+    document.querySelectorAll('.donut').forEach(svg => { const C = +svg.dataset.c; svg.querySelectorAll('.arc').forEach(a => a.setAttribute('stroke-dasharray', `${a.dataset.len} ${C}`)); });
   }));
   drawChart(anim);
 }
@@ -506,24 +525,25 @@ function renderAccounts(anim) {
   const owlBanner = (label, val) => `<div class="mascot-band ${anim ? 'enter' : ''}">${OWL('peek')}
     <div class="mascot-card"><div class="k">${label}</div><div class="v num">${val}</div>
     <button class="hero-eye mini" data-action="toggle-hidden" aria-label="Hide balances">${state.hidden ? ICONS.eyeoff : ICONS.eye}</button></div></div>`;
-  if (!state.accounts.length) return `${nav('Accounts', addBtn('add-account'))}<p class="subtitle">Unlimited wallets, banks, cards and loans</p>
-    <div class="empty ${anim ? 'stagger' : ''}">${OWL('big')}<h3>No accounts yet</h3>
-    <p>Pick GCash, Maya, BDO, BPI and more — or make your own. There’s no limit.</p>
-    <button class="btn" data-action="add-account">Add Account</button></div>`;
+  if (!state.accounts.length && !state.assets.length) return `${nav('Wallet', addBtn('add-menu'))}<p class="subtitle">Your accounts and everything you own</p>
+    <div class="empty ${anim ? 'stagger' : ''}">${OWL('big')}<h3>Your wallet is empty</h3>
+    <p>Add GCash, Maya, BDO, BPI and more — plus cars, property or shares. There’s no limit.</p>
+    <button class="btn tactile" data-action="add-account">Add account</button><div style="height:12px"></div>
+    <button class="btn plain tactile" data-action="add-asset">Add an asset</button></div>`;
   const t = totals();
   const grid = state.acctView !== 'list';
   const groups = Object.keys(TYPES).map(k => ({ k, m: TYPES[k], items: state.accounts.filter(a => a.type === k) })).filter(g => g.items.length);
   const ch = changeOver(7);
   const insight = ch ? (ch.diff >= 0 ? `You’re up <b>${state.hidden ? '••' : money(ch.diff)}</b> ${ch.label}. Nice — keep it going.` : `You’re down <b>${state.hidden ? '••' : money(-ch.diff)}</b> ${ch.label}. A quick review might help.`)
     : `Update balances regularly and Pip will track your trend here.`;
-  return `${nav('Accounts', addBtn('add-account'))}<p class="subtitle">Unlimited wallets, banks, cards and loans</p>
+  return `${nav('Wallet', eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Your accounts and everything you own</p>
     ${owlBanner('Net worth', money(t.net))}
     <div class="${anim ? 'stagger' : ''}">
     <div class="section duo">
       <div class="card tip"><div class="tip-k">Pip says</div><p>${insight}</p></div>
       <div class="card wkcard"><div class="tip-k muted">This week</div>${weekBars()}</div>
     </div>
-    <div class="section view-bar"><span>${state.accounts.length} account${state.accounts.length > 1 ? 's' : ''} · ${t.liab ? '−' + money(t.liab) + ' owed' : 'nothing owed'}</span>
+    <div class="section block-head"><div><h2>Accounts</h2><p>${state.accounts.length} account${state.accounts.length === 1 ? '' : 's'} · ${t.liab ? '−' + money(t.liab) + ' owed' : 'nothing owed'}</p></div>
       <div class="vt"><button data-action="acct-view" data-v="grid" class="${grid ? 'on' : ''}" aria-label="Cards"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button><button data-action="acct-view" data-v="list" class="${grid ? '' : 'on'}" aria-label="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
     ${grid ? `<div class="section agrid">${state.accounts.map(accountCard).join('')}
       <button class="acard add" data-action="add-account">${ICONS.plus}<span>Add account</span></button></div>`
@@ -532,6 +552,7 @@ function renderAccounts(anim) {
       return `<div class="section"><div class="section-head"><span>${g.m.label}${g.items.length > 1 ? 's' : ''} · ${g.items.length}</span><span class="num">${g.m.liability ? '−' : ''}${money(sum)}</span></div>
         <div class="card list">${g.items.map(accountRow).join('')}</div></div>`;
     }).join('')}
+    ${assetsSection()}
     </div>`;
 }
 
@@ -547,25 +568,15 @@ function assetRow(a) {
     <button class="switch ${a.include ? 'on' : ''}" data-action="toggle-include" data-id="${a.id}" aria-label="Include in net worth" aria-pressed="${!!a.include}"></button>
   </div>`;
 }
-function renderAssets(anim) {
-  if (!state.assets.length) return `${nav('Assets', addBtn('add-asset'))}
-    <div class="empty ${anim ? 'stagger' : ''}">${OWL('big')}<h3>Add things you own</h3>
-    <p>Cars, property, stocks, business stakes, crypto, collectibles — anything with value. Choose which ones count toward your net worth.</p>
-    <button class="btn" data-action="add-asset">Add Asset</button></div>`;
+function assetsSection() {
   const t = totals();
-  const groups = Object.keys(CATS).map(k => ({ k, m: CATS[k], items: state.assets.filter(a => (CATS[a.category] ? a.category : 'other') === k) })).filter(g => g.items.length);
-  return `${nav('Assets', addBtn('add-asset'))}
-    <div class="${anim ? 'stagger' : ''}">
-    <div class="section"><div class="card list">
-      <div class="row"><span class="ico" style="background:var(--green)">${ICONS.shield}</span><div class="main"><div class="t">In net worth</div></div><div class="v num">${money(t.assets)}</div></div>
-      <div class="row excluded"><span class="ico" style="background:#8E8E93">${ICONS.eyeoff}</span><div class="main"><div class="t">Not counted</div></div><div class="v num">${money(t.excluded)}</div></div>
-    </div><div class="section-foot">Use the switch on each asset to include or exclude it from your net worth.</div></div>
-    ${groups.map(g => {
-      const inc = g.items.filter(a => a.include).reduce((s, a) => s + toPHP(+a.value || 0, a.currency), 0);
-      return `<div class="section"><div class="section-head"><span>${g.m.label} · ${g.items.length}</span><span class="num">${money(inc)}</span></div>
-        <div class="card list">${g.items.map(assetRow).join('')}</div></div>`;
-    }).join('')}
-    </div>`;
+  const head = `<div class="section block-head"><div><h2>Other assets</h2><p>${state.assets.length ? `${money(t.assets)} counted${t.excludedCount ? ` · ${money(t.excluded)} not counted` : ''}` : 'Cars, property, stocks, business stakes…'}</p></div>
+    <button class="mini-add" data-action="add-asset" aria-label="Add asset">${ICONS.plus}</button></div>`;
+  if (!state.assets.length) return `${head}<div class="section"><button class="asset-empty" data-action="add-asset">
+    <span class="ae-icons">${['home', 'car', 'stocks', 'briefcase'].map((k, i) => `<span class="ico" style="background:${Object.values(CATS)[i].color}">${ICONS[k]}</span>`).join('')}</span>
+    <b>Add a car, property or shares</b><small>Choose whether each one counts toward your net worth.</small></button></div>`;
+  return `${head}<div class="section"><div class="card list">${state.assets.slice().sort((a, b) => toPHP(+b.value || 0, b.currency) - toPHP(+a.value || 0, a.currency)).map(assetRow).join('')}</div>
+    <div class="section-foot">Flip the switch to include or exclude an asset from your net worth.</div></div>`;
 }
 
 /* ---------------- Settings ---------------- */
@@ -617,7 +628,7 @@ function closeSheet() {
   const sheet = () => $('#sheet');
   document.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('sheet-open')) return;
-    if (!e.target.closest('.grabber-zone, .sheet-nav') || e.target.closest('button')) return;
+    if (!e.target.closest('.grabber-zone, .sheet-nav, .form-top') || e.target.closest('button')) return;
     y0 = e.clientY; dy = 0; t0 = performance.now(); sheet().classList.add('dragging');
   });
   document.addEventListener('pointermove', (e) => {
@@ -638,7 +649,10 @@ function closeSheet() {
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 })();
 
-const sheetNav = (title, saveLabel = 'Save') => `<div class="sheet-nav"><button class="nav-btn" data-action="close-sheet">Cancel</button><span class="ttl">${title}</span><button class="nav-btn primary" data-action="save-sheet" id="saveBtn">${saveLabel}</button></div>`;
+const CLOSE_ICO = I('<path d="M6 6l12 12M18 6L6 18"/>', 'stroke-width="2.6"');
+const sheetNav = (title, saveLabel = 'Save') => `<div class="sheet-nav form-top"><button class="circle-btn" data-action="close-sheet" aria-label="Close">${CLOSE_ICO}</button><span class="ttl">${title}</span><button class="pill-btn" data-action="save-sheet" id="saveBtn">${saveLabel}</button></div>`;
+const formTop = (title) => `<div class="form-top"><button class="circle-btn" data-action="close-sheet" aria-label="Close">${CLOSE_ICO}</button><span class="ttl">${title}</span><span class="circle-spacer"></span></div>`;
+const saveBar = (label) => `<div class="save-bar"><button class="btn tactile block" data-action="save-sheet">${label}</button></div>`;
 function chipsHTML(map, sel) {
   return `<div class="chips" data-chips>${Object.entries(map).map(([k, m]) => `<button type="button" class="chip ${k === sel ? 'sel' : ''}" data-val="${k}"><span class="ci" style="background:${m.color}">${ICONS[m.icon]}</span>${m.label}</button>`).join('')}</div>`;
 }
@@ -655,6 +669,7 @@ function wireForm(root, kind) {
   const amt = root.querySelector('#f-amt');
   const ctx = document.createElement('canvas').getContext('2d');
   const fit = () => {
+    if (amt.closest('.f-box')) return;
     const txt = amt.value || amt.placeholder;
     amt.style.fontSize = txt.length > 12 ? '34px' : '';
     const cs = getComputedStyle(amt); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -716,21 +731,66 @@ function templatePicker() {
   });
 }
 
+function previewCard(kind) {
+  return `<div class="pv-wrap"><div class="acard pv" id="pv">
+    <div class="acard-top"><span id="pvIco"></span><div class="acard-name" id="pvName"></div><span class="pv-tag" id="pvTag"></span></div>
+    <div class="acard-sub" id="pvSub"></div>
+    <div class="acard-k" id="pvK">${kind === 'asset' ? 'Value' : 'Balance'}</div>
+    <div class="acard-v num" id="pvV"></div>
+  </div></div>`;
+}
+function wirePreview(root, kind, base) {
+  const upd = () => {
+    const f = readForm(root);
+    const pv = root.querySelector('#pv');
+    let color, ico, tag, sub;
+    if (kind === 'account') {
+      const m = TYPES[f.type] || TYPES.bank;
+      const branded = base.logo || base.badge;
+      color = (branded && base.color) || m.color;
+      ico = badgeHTML({ ...base, type: f.type, logo: branded ? base.logo : null, badge: branded ? base.badge : null });
+      tag = m.label; sub = (f.institution || (m.liability ? 'Money you owe' : 'Your money')) + ' · ' + f.currency;
+      root.querySelector('#pvK').textContent = m.liability ? 'Owed' : 'Balance';
+    } else {
+      const m = CATS[f.type] || CATS.other;
+      color = m.color; ico = `<span class="ico" style="background:${m.color}">${ICONS[m.icon]}</span>`;
+      tag = f.include ? 'In net worth' : 'Not counted'; sub = m.label + ' · ' + f.currency;
+    }
+    pv.style.setProperty('--c', color);
+    root.querySelector('#pvIco').innerHTML = ico;
+    root.querySelector('#pvName').textContent = f.name || (kind === 'asset' ? 'Asset preview' : 'Account preview');
+    root.querySelector('#pvTag').textContent = tag;
+    root.querySelector('#pvSub').textContent = sub;
+    root.querySelector('#pvV').textContent = fmtIn(f.amount, f.currency);
+  };
+  root.addEventListener('input', upd);
+  root.addEventListener('click', () => requestAnimationFrame(upd));
+  upd();
+}
+const curSeg = (cur) => segHTML('cur', [['PHP', '₱  PHP'], ['USD', '$  USD']], cur, 'in-form pills');
+
 function accountForm(acc, preset) {
   const a = acc || { type: preset?.type || 'bank', currency: state.currency, balance: 0, name: preset?.name || '', institution: preset?.inst || '', color: preset?.color, badge: preset?.badge, logo: preset?.logo };
   const liab = TYPES[a.type]?.liability;
-  openSheet(`${sheetNav(acc ? 'Edit Account' : 'New Account', acc ? 'Done' : 'Add')}
-    <div class="amount-wrap"><div class="cap" id="amtCap">${liab ? 'Amount Owed' : 'Current Balance'}</div>
-      <div class="amount-input"><span class="sym" id="amtSym">${SYM[a.currency]}</span><input id="f-amt" inputmode="decimal" placeholder="0" value="${numForInput(+a.balance)}" autocomplete="off"></div></div>
-    <div class="section" style="margin-top:6px"><div class="card">
-      <div class="field"><label>Name</label><input id="f-name" placeholder="${NAME_HINTS[a.type]}" value="${esc(a.name)}" autocomplete="off" maxlength="60"></div>
-      <div class="field"><label>Institution</label><input id="f-inst" placeholder="Optional" value="${esc(a.institution)}" autocomplete="off" maxlength="60"></div>
-      <div class="field"><label>Currency</label>${segHTML('cur', [['PHP', '₱ PHP'], ['USD', '$ USD']], a.currency, 'in-form')}</div>
-    </div></div>
-    <div class="section"><div class="section-head"><span>Type</span></div><div class="card">${chipsHTML(TYPES, a.type)}</div></div>
-    ${acc ? `<div class="section"><button class="btn danger block card" data-action="delete-account" data-id="${acc.id}">Delete Account</button></div>` : ''}
+  openSheet(`${formTop(acc ? 'Edit Account' : 'New Account')}
+    ${previewCard('account')}
+    <div class="form">
+      <div class="f-label">Account type</div>
+      ${chipsHTML(TYPES, a.type).replace('class="chips"', 'class="chips pills"')}
+      <div class="f-label">Account name</div>
+      <div class="f-box"><input id="f-name" placeholder="${NAME_HINTS[a.type]}" value="${esc(a.name)}" autocomplete="off" maxlength="60"></div>
+      <div class="f-label">Bank or provider <i>optional</i></div>
+      <div class="f-box"><input id="f-inst" placeholder="e.g. BDO, GCash" value="${esc(a.institution)}" autocomplete="off" maxlength="60"></div>
+      <div class="f-label">Currency</div>
+      ${curSeg(a.currency)}
+      <div class="f-label" id="amtCap">${liab ? 'Amount owed' : 'Current balance'}</div>
+      <div class="f-box amt"><span class="sym" id="amtSym">${SYM[a.currency]}</span><input id="f-amt" inputmode="decimal" placeholder="0.00" value="${numForInput(+a.balance)}" autocomplete="off"></div>
+      <p class="f-hint">Update this anytime — or use <b>Update balances</b> from the + menu to edit all accounts at once.</p>
+      ${acc ? `<button class="btn danger tactile block" data-action="delete-account" data-id="${acc.id}">Delete account</button>` : ''}
+    </div>
+    ${saveBar(acc ? 'Save changes' : 'Add account')}
   `, {
-    mount: (root) => { wireForm(root, 'account'); if (!acc) setTimeout(() => root.querySelector('#f-amt').focus(), 450); },
+    mount: (root) => { wireForm(root, 'account'); wirePreview(root, 'account', a); },
     save: (root) => {
       const f = readForm(root);
       if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the account a name'); return false; }
@@ -743,19 +803,25 @@ function accountForm(acc, preset) {
 }
 function assetForm(asset) {
   const a = asset || { category: 'property', currency: state.currency, value: 0, name: '', include: true, notes: '' };
-  openSheet(`${sheetNav(asset ? 'Edit Asset' : 'New Asset', asset ? 'Done' : 'Add')}
-    <div class="amount-wrap"><div class="cap">Estimated Value</div>
-      <div class="amount-input"><span class="sym" id="amtSym">${SYM[a.currency]}</span><input id="f-amt" inputmode="decimal" placeholder="0" value="${numForInput(+a.value)}" autocomplete="off"></div></div>
-    <div class="section" style="margin-top:6px"><div class="card">
-      <div class="field"><label>Name</label><input id="f-name" placeholder="${NAME_HINTS[a.category] || 'Name'}" value="${esc(a.name)}" autocomplete="off" maxlength="80"></div>
-      <div class="field"><label>Currency</label>${segHTML('cur', [['PHP', '₱ PHP'], ['USD', '$ USD']], a.currency, 'in-form')}</div>
-      <div class="field"><label style="width:auto;flex:1">Include in net worth</label><button type="button" class="switch ${a.include ? 'on' : ''}" id="f-include"></button></div>
-    </div></div>
-    <div class="section"><div class="section-head"><span>Category</span></div><div class="card">${chipsHTML(CATS, a.category)}</div></div>
-    <div class="section"><div class="card"><div class="field col"><label>Notes</label><textarea id="f-notes" placeholder="Plate no., title, ticker & number of shares, % ownership…" maxlength="500">${esc(a.notes)}</textarea></div></div></div>
-    ${asset ? `<div class="section"><button class="btn danger block card" data-action="delete-asset" data-id="${asset.id}">Delete Asset</button></div>` : ''}
+  openSheet(`${formTop(asset ? 'Edit Asset' : 'New Asset')}
+    ${previewCard('asset')}
+    <div class="form">
+      <div class="f-label">Category</div>
+      ${chipsHTML(CATS, a.category).replace('class="chips"', 'class="chips pills"')}
+      <div class="f-label">Name</div>
+      <div class="f-box"><input id="f-name" placeholder="${NAME_HINTS[a.category] || 'Name'}" value="${esc(a.name)}" autocomplete="off" maxlength="80"></div>
+      <div class="f-label">Currency</div>
+      ${curSeg(a.currency)}
+      <div class="f-label">Estimated value</div>
+      <div class="f-box amt"><span class="sym" id="amtSym">${SYM[a.currency]}</span><input id="f-amt" inputmode="decimal" placeholder="0.00" value="${numForInput(+a.value)}" autocomplete="off"></div>
+      <div class="f-box toggle-box"><div><b>Count in net worth</b><small>Turn off for things you’d never sell, or values you’re unsure of.</small></div><button type="button" class="switch ${a.include ? 'on' : ''}" id="f-include" aria-label="Count in net worth"></button></div>
+      <div class="f-label">Notes <i>optional</i></div>
+      <div class="f-box"><textarea id="f-notes" placeholder="Plate no., title, ticker & shares, % ownership…" maxlength="500">${esc(a.notes)}</textarea></div>
+      ${asset ? `<button class="btn danger tactile block" data-action="delete-asset" data-id="${asset.id}">Delete asset</button>` : ''}
+    </div>
+    ${saveBar(asset ? 'Save changes' : 'Add asset')}
   `, {
-    mount: (root) => { wireForm(root, 'asset'); if (!asset) setTimeout(() => root.querySelector('#f-amt').focus(), 450); },
+    mount: (root) => { wireForm(root, 'asset'); wirePreview(root, 'asset', a); },
     save: (root) => {
       const f = readForm(root);
       if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the asset a name'); return false; }
