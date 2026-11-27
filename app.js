@@ -61,10 +61,103 @@ const NAME_HINTS = {
   business: 'e.g. 20% of ABC Corp.', crypto: 'e.g. Bitcoin', collectible: 'e.g. Rolex Submariner', other: 'e.g. Equipment',
 };
 
+/* ---------------- Account templates ----------------
+ * Name + type + a colored initials badge. Colors are approximate; no logos are bundled. */
+const T = (name, type, color, badge, group, inst) => ({ name, type, color, badge, group, inst: inst ?? name });
+const TEMPLATES = [
+  T('GCash', 'ewallet', '#0070E0', 'G', 'E-Wallets'),
+  T('Maya', 'ewallet', '#111111', 'M', 'E-Wallets'),
+  T('GoTyme', 'bank', '#00A99D', 'GT', 'Digital Banks'),
+  T('SeaBank', 'bank', '#F05A28', 'SB', 'Digital Banks'),
+  T('Tonik', 'bank', '#6B2BD9', 'T', 'Digital Banks'),
+  T('CIMB', 'bank', '#D7141A', 'C', 'Digital Banks'),
+  T('UNO Digital', 'bank', '#2E3192', 'U', 'Digital Banks'),
+  T('ShopeePay', 'ewallet', '#EE4D2D', 'SP', 'E-Wallets'),
+  T('GrabPay', 'ewallet', '#00B14F', 'GP', 'E-Wallets'),
+  T('Coins.ph', 'ewallet', '#1E63D6', 'C', 'E-Wallets'),
+  T('PayPal', 'ewallet', '#003087', 'P', 'E-Wallets'),
+  T('BDO', 'bank', '#0033A0', 'BDO', 'Banks'),
+  T('BPI', 'bank', '#B11116', 'BPI', 'Banks'),
+  T('Metrobank', 'bank', '#0047BA', 'MB', 'Banks'),
+  T('Landbank', 'bank', '#00843D', 'LB', 'Banks'),
+  T('PNB', 'bank', '#00306E', 'PNB', 'Banks'),
+  T('Security Bank', 'bank', '#0098D7', 'SB', 'Banks'),
+  T('UnionBank', 'bank', '#F26722', 'UB', 'Banks'),
+  T('RCBC', 'bank', '#0B5AA6', 'R', 'Banks'),
+  T('China Bank', 'bank', '#C8102E', 'CB', 'Banks'),
+  T('EastWest', 'bank', '#6E2A8D', 'EW', 'Banks'),
+  T('PSBank', 'bank', '#1D4F9C', 'PS', 'Banks'),
+  T('Pag-IBIG MP2', 'investment', '#0054A6', 'MP2', 'Savings & Investments', 'Pag-IBIG'),
+  T('COL Financial', 'investment', '#1C3F94', 'COL', 'Savings & Investments'),
+  T('GInvest', 'investment', '#0070E0', 'GI', 'Savings & Investments', 'GCash'),
+  T('Digital Bank Time Deposit', 'investment', '#5E5CE6', 'TD', 'Savings & Investments', ''),
+  T('BPI Credit Card', 'credit', '#B11116', 'BPI', 'Credit Cards', 'BPI'),
+  T('BDO Credit Card', 'credit', '#0033A0', 'BDO', 'Credit Cards', 'BDO'),
+  T('Metrobank Credit Card', 'credit', '#0047BA', 'MB', 'Credit Cards', 'Metrobank'),
+  T('Security Bank Credit Card', 'credit', '#0098D7', 'SB', 'Credit Cards', 'Security Bank'),
+  T('RCBC Credit Card', 'credit', '#0B5AA6', 'R', 'Credit Cards', 'RCBC'),
+  T('UnionBank Credit Card', 'credit', '#F26722', 'UB', 'Credit Cards', 'UnionBank'),
+  T('GCredit', 'credit', '#0070E0', 'GC', 'Credit Cards', 'GCash'),
+  T('SPayLater', 'credit', '#EE4D2D', 'SPL', 'Loans & Pay Later', 'Shopee'),
+  T('Atome', 'loan', '#F0C808', 'A', 'Loans & Pay Later'),
+  T('BillEase', 'loan', '#2B59C3', 'BE', 'Loans & Pay Later'),
+  T('Home Credit', 'loan', '#E11B22', 'HC', 'Loans & Pay Later'),
+  T('Maya Credit', 'credit', '#111111', 'MC', 'Loans & Pay Later', 'Maya'),
+  T('Pag-IBIG Housing Loan', 'loan', '#0054A6', 'HL', 'Loans & Pay Later', 'Pag-IBIG'),
+  T('Car Loan', 'loan', '#FF9F0A', null, 'Loans & Pay Later', ''),
+  T('Cash on Hand', 'cash', '#30B94D', null, 'Other', ''),
+  T('Savings Jar', 'cash', '#34C759', null, 'Other', ''),
+];
+const badgeHTML = (a) => {
+  const m = TYPES[a.type] || TYPES.bank;
+  if (a.badge) {
+    const fs = a.badge.length >= 3 ? 10 : a.badge.length === 2 ? 13 : 17;
+    return `<span class="ico badge" style="background:${a.color || m.color};font-size:${fs}px">${esc(a.badge)}</span>`;
+  }
+  return `<span class="ico" style="background:${a.color || m.color}">${ICONS[m.icon]}</span>`;
+};
+
+/* ---------------- Mascot: Pip the owl ---------------- */
+const OWL = (cls = '') => `<div class="owl ${cls}" aria-hidden="true"><svg viewBox="0 0 120 120">
+  <ellipse class="owl-shadow" cx="60" cy="112" rx="28" ry="4"/>
+  <g class="owl-body">
+    <path d="M30 34 L36 14 L48 28 Z" fill="#6B4A2E"/><path d="M90 34 L84 14 L72 28 Z" fill="#6B4A2E"/>
+    <ellipse cx="60" cy="66" rx="34" ry="40" fill="#8A6142"/>
+    <ellipse cx="60" cy="78" rx="22" ry="25" fill="#E8D3B5"/>
+    <path d="M48 76q3 3 6 0M58 84q3 3 6 0M66 74q3 3 6 0M52 92q3 3 6 0M62 94q3 3 6 0" stroke="#C9AE8A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g class="owl-wing-l"><path d="M27 60 Q14 80 28 98 Q34 82 34 66 Z" fill="#6B4A2E"/></g>
+    <g class="owl-wing-r"><path d="M93 60 Q106 80 92 98 Q86 82 86 66 Z" fill="#6B4A2E"/></g>
+    <circle cx="45" cy="50" r="15" fill="#F7EBDA"/><circle cx="75" cy="50" r="15" fill="#F7EBDA"/>
+    <g class="owl-eyes"><circle cx="46" cy="51" r="8" fill="#1B1B1F"/><circle cx="74" cy="51" r="8" fill="#1B1B1F"/>
+      <circle cx="49" cy="48" r="2.6" fill="#fff"/><circle cx="77" cy="48" r="2.6" fill="#fff"/></g>
+    <g class="owl-lids"><rect x="30" y="35" width="30" height="31" rx="15" fill="#8A6142"/><rect x="60" y="35" width="30" height="31" rx="15" fill="#8A6142"/></g>
+    <path d="M55 60 L65 60 L60 69 Z" fill="#F5A524"/>
+    <circle cx="35" cy="64" r="4" fill="#F28B82" opacity=".55"/><circle cx="85" cy="64" r="4" fill="#F28B82" opacity=".55"/>
+    <path d="M50 105 l-3 5M54 105 v6M58 105 l3 5M66 105 l-3 5M70 105 v6M74 105 l3 5" stroke="#F5A524" stroke-width="3" stroke-linecap="round"/>
+  </g></svg></div>`;
+function cheer() {
+  document.querySelectorAll('.owl').forEach(o => { o.classList.remove('happy'); void o.offsetWidth; o.classList.add('happy'); });
+  const colors = ['#34C759', '#0A84FF', '#FF9F0A', '#BF5AF2', '#FF375F', '#FFD60A'];
+  const layer = document.createElement('div'); layer.className = 'confetti'; document.body.appendChild(layer);
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('i');
+    p.style.background = colors[i % colors.length];
+    p.style.left = (35 + Math.random() * 30) + '%';
+    layer.appendChild(p);
+    const dx = (Math.random() - .5) * 360, up = 220 + Math.random() * 260, rot = (Math.random() - .5) * 720;
+    p.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${dx * .6}px,${-up}px) rotate(${rot / 2}deg)`, opacity: 1, offset: .45 },
+      { transform: `translate(${dx}px,${-up + 420}px) rotate(${rot}deg)`, opacity: 0 },
+    ], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+  }
+  setTimeout(() => layer.remove(), 2000);
+}
+
 /* ---------------- Store ---------------- */
 const KEY = 'worth.v1';
 const defaults = () => ({
-  version: 1, currency: 'PHP', usdRate: 58, hidden: false, accounts: [], assets: [], history: [], installDismissed: false,
+  version: 1, currency: 'PHP', usdRate: 58, hidden: false, acctView: 'grid', accounts: [], assets: [], history: [], installDismissed: false,
 });
 function load() {
   try {
@@ -144,10 +237,10 @@ const isStandalone = window.navigator.standalone === true || matchMedia('(displa
 
 /* ---------------- Tabs & views ---------------- */
 const TABS = [
-  { id: 'overview', label: 'Overview', render: renderOverview },
-  { id: 'accounts', label: 'Accounts', render: renderAccounts },
-  { id: 'assets', label: 'Assets', render: renderAssets },
-  { id: 'settings', label: 'Settings', render: renderSettings },
+  { id: 'overview', label: 'Home', color: '#0A84FF', render: renderOverview },
+  { id: 'accounts', label: 'Accounts', color: '#0F9D8A', render: renderAccounts },
+  { id: 'assets', label: 'Assets', color: '#F08C00', render: renderAssets },
+  { id: 'settings', label: 'Settings', color: '#8E5CF6', render: renderSettings },
 ];
 let current = (() => { try { return localStorage.getItem('worth.tab') || 'overview'; } catch { return 'overview'; } })();
 if (!TABS.find(t => t.id === current)) current = 'overview';
@@ -155,7 +248,9 @@ const animate = new Set(TABS.map(t => t.id)); // views that should play entrance
 
 function buildShell() {
   $('#views').innerHTML = TABS.map(t => `<div class="view" id="v-${t.id}"></div>`).join('');
-  $('#tabbar').innerHTML = TABS.map(t => `<button class="tab" data-tab="${t.id}">${ICONS[t.id]}<span>${t.label}</span></button>`).join('');
+  $('#tabbar').innerHTML = `<span class="tab-ind" id="tabInd"></span>` + TABS.map(t => `<button class="tab" data-tab="${t.id}" style="--c:${t.color}"><span class="tab-ico">${ICONS[t.id]}</span><span>${t.label}</span></button>`).join('')
+    + `<button class="tab tab-add" data-action="add-menu" aria-label="Add">${ICONS.plus}<span>Add</span></button>`;
+  addEventListener('resize', moveInd);
   for (const t of TABS) {
     const v = $('#v-' + t.id);
     v.addEventListener('scroll', () => v.classList.toggle('scrolled', v.scrollTop > 34), { passive: true });
@@ -175,7 +270,19 @@ function applyTabs() {
     v.classList.toggle('active', i === idx);
     v.classList.toggle('left', i < idx);
   });
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === current));
+  document.querySelectorAll('.tab[data-tab]').forEach(b => {
+    const on = b.dataset.tab === current;
+    if (on && !b.classList.contains('active') && moveInd.ready) { const ic = b.querySelector('.tab-ico'); ic.classList.remove('pop'); void ic.offsetWidth; ic.classList.add('pop'); }
+    b.classList.toggle('active', on);
+  });
+  moveInd();
+}
+function moveInd() {
+  const b = document.querySelector('.tab.active'), ind = $('#tabInd'); if (!b || !ind) return;
+  ind.style.width = b.offsetWidth + 'px';
+  ind.style.transform = `translateX(${b.offsetLeft}px)`;
+  ind.style.setProperty('--c', b.style.getPropertyValue('--c'));
+  if (!moveInd.ready) requestAnimationFrame(() => { moveInd.ready = true; ind.classList.add('ready'); });
 }
 function renderView(id) {
   const t = TABS.find(x => x.id === id); const v = $('#v-' + id);
@@ -218,7 +325,7 @@ function renderOverview(anim) {
   let body;
   if (empty) {
     body = `<div class="empty ${anim ? 'stagger' : ''}">
-      <div class="big-ico">${ICONS.overview}</div>
+      ${OWL('big')}
       <h3>Track everything you own</h3>
       <p>Add bank accounts, e-wallets, cards and loans — plus cars, property, stocks or business stakes.</p>
       <button class="btn" data-action="add-account">${ICONS.plus.replace('<svg', '<svg width="18" height="18"')} Add Account</button>
@@ -264,13 +371,13 @@ function renderOverview(anim) {
 }
 function topList() {
   const items = [
-    ...state.accounts.filter(a => !TYPES[a.type]?.liability).map(a => ({ kind: 'account', id: a.id, name: a.name, sub: TYPES[a.type]?.label, meta: TYPES[a.type], php: toPHP(+a.balance || 0, a.currency) })),
+    ...state.accounts.filter(a => !TYPES[a.type]?.liability).map(a => ({ kind: 'account', id: a.id, name: a.name, sub: TYPES[a.type]?.label, meta: TYPES[a.type], icon: badgeHTML(a), php: toPHP(+a.balance || 0, a.currency) })),
     ...state.assets.filter(a => a.include).map(a => ({ kind: 'asset', id: a.id, name: a.name, sub: CATS[a.category]?.label, meta: CATS[a.category], php: toPHP(+a.value || 0, a.currency) })),
   ].sort((a, b) => b.php - a.php).slice(0, 5);
   if (!items.length) return '';
   return `<div class="section"><div class="section-head"><span>Largest Holdings</span></div><div class="card list">
     ${items.map(it => `<button class="row" data-action="edit-${it.kind}" data-id="${it.id}">
-      <span class="ico" style="background:${it.meta?.color}">${ICONS[it.meta?.icon] || ICONS.box}</span>
+      ${it.icon || `<span class="ico" style="background:${it.meta?.color}">${ICONS[it.meta?.icon] || ICONS.box}</span>`}
       <div class="main"><div class="t">${esc(it.name)}</div><div class="s">${esc(it.sub)}</div></div>
       <div class="v num">${money(it.php)}</div>${ICONS.chev}</button>`).join('')}
   </div></div>`;
@@ -372,29 +479,60 @@ function accountRow(a) {
   const primary = state.hidden ? moneyRaw(0, a.currency) : (liab ? '−' : '') + fmtIn(+a.balance || 0, a.currency);
   const sub = [a.institution, a.currency !== state.currency && !state.hidden ? '≈ ' + money(php) : ''].filter(Boolean).join(' · ') || m.label;
   return `<button class="row" data-action="edit-account" data-id="${a.id}">
-    <span class="ico" style="background:${m.color}">${ICONS[m.icon]}</span>
+    ${badgeHTML(a)}
     <div class="main"><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>
     <div class="v num ${liab ? 'neg' : ''}">${primary}</div>${ICONS.chev}</button>`;
 }
+function accountCard(a) {
+  const m = TYPES[a.type] || TYPES.bank, liab = m.liability, col = a.color || m.color;
+  const bal = state.hidden ? moneyRaw(0, a.currency) : (liab ? '−' : '') + fmtIn(+a.balance || 0, a.currency);
+  return `<button class="acard" data-action="edit-account" data-id="${a.id}" style="--c:${col}">
+    <div class="acard-top">${badgeHTML(a)}<div class="acard-name">${esc(a.name)}</div></div>
+    <div class="acard-sub">${esc(m.label)} · ${a.currency}</div>
+    <div class="acard-k">${liab ? 'Owed' : 'Balance'}</div>
+    <div class="acard-v num">${bal}</div>
+  </button>`;
+}
+function weekBars() {
+  const out = []; const h = state.history;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5), k = dayKey(d);
+    let v = null; for (const p of h) { if (p.d <= k) v = p.v; else break; }
+    out.push({ k, v, l: d.toLocaleDateString(undefined, { weekday: 'narrow' }), today: i === 0 });
+  }
+  const vals = out.map(o => o.v).filter(v => v != null), lo = Math.min(...vals, 0), hi = Math.max(...vals, 1);
+  return `<div class="week">${out.map((o, i) => `<div class="wk ${o.today ? 'today' : ''}"><i style="--h:${o.v == null ? 6 : Math.max(10, (o.v - lo) / ((hi - lo) || 1) * 100)}%;animation-delay:${i * 50}ms"></i><span>${o.l}</span></div>`).join('')}</div>`;
+}
 function renderAccounts(anim) {
-  if (!state.accounts.length) return `${nav('Accounts', addBtn('add-account'))}
-    <div class="empty ${anim ? 'stagger' : ''}"><div class="big-ico">${ICONS.accounts}</div><h3>No accounts yet</h3>
-    <p>Add as many bank accounts, e-wallets, cards and loans as you like. There’s no limit.</p>
+  const owlBanner = (label, val) => `<div class="mascot-band ${anim ? 'enter' : ''}">${OWL('peek')}
+    <div class="mascot-card"><div class="k">${label}</div><div class="v num">${val}</div>
+    <button class="hero-eye mini" data-action="toggle-hidden" aria-label="Hide balances">${state.hidden ? ICONS.eyeoff : ICONS.eye}</button></div></div>`;
+  if (!state.accounts.length) return `${nav('Accounts', addBtn('add-account'))}<p class="subtitle">Unlimited wallets, banks, cards and loans</p>
+    <div class="empty ${anim ? 'stagger' : ''}">${OWL('big')}<h3>No accounts yet</h3>
+    <p>Pick GCash, Maya, BDO, BPI and more — or make your own. There’s no limit.</p>
     <button class="btn" data-action="add-account">Add Account</button></div>`;
   const t = totals();
+  const grid = state.acctView !== 'list';
   const groups = Object.keys(TYPES).map(k => ({ k, m: TYPES[k], items: state.accounts.filter(a => a.type === k) })).filter(g => g.items.length);
-  return `${nav('Accounts', addBtn('add-account'))}
+  const ch = changeOver(7);
+  const insight = ch ? (ch.diff >= 0 ? `You’re up <b>${state.hidden ? '••' : money(ch.diff)}</b> ${ch.label}. Nice — keep it going.` : `You’re down <b>${state.hidden ? '••' : money(-ch.diff)}</b> ${ch.label}. A quick review might help.`)
+    : `Update balances regularly and Pip will track your trend here.`;
+  return `${nav('Accounts', addBtn('add-account'))}<p class="subtitle">Unlimited wallets, banks, cards and loans</p>
+    ${owlBanner('Net worth', money(t.net))}
     <div class="${anim ? 'stagger' : ''}">
-    <div class="section"><div class="card list">
-      <div class="row"><span class="ico" style="background:var(--green)">${ICONS.cash}</span><div class="main"><div class="t">Cash & Investments</div></div><div class="v num">${money(t.liquid + t.invest)}</div></div>
-      <div class="row"><span class="ico" style="background:var(--red)">${ICONS.card}</span><div class="main"><div class="t">Owed</div></div><div class="v num ${t.liab ? 'neg' : ''}">${t.liab ? '−' : ''}${money(t.liab)}</div></div>
-    </div></div>
-    ${groups.map(g => {
+    <div class="section duo">
+      <div class="card tip"><div class="tip-k">Pip says</div><p>${insight}</p></div>
+      <div class="card wkcard"><div class="tip-k muted">This week</div>${weekBars()}</div>
+    </div>
+    <div class="section view-bar"><span>${state.accounts.length} account${state.accounts.length > 1 ? 's' : ''} · ${t.liab ? '−' + money(t.liab) + ' owed' : 'nothing owed'}</span>
+      <div class="vt"><button data-action="acct-view" data-v="grid" class="${grid ? 'on' : ''}" aria-label="Cards"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button><button data-action="acct-view" data-v="list" class="${grid ? '' : 'on'}" aria-label="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
+    ${grid ? `<div class="section agrid">${state.accounts.map(accountCard).join('')}
+      <button class="acard add" data-action="add-account">${ICONS.plus}<span>Add account</span></button></div>`
+    : groups.map(g => {
       const sum = g.items.reduce((s, a) => s + toPHP(+a.balance || 0, a.currency), 0);
       return `<div class="section"><div class="section-head"><span>${g.m.label}${g.items.length > 1 ? 's' : ''} · ${g.items.length}</span><span class="num">${g.m.liability ? '−' : ''}${money(sum)}</span></div>
         <div class="card list">${g.items.map(accountRow).join('')}</div></div>`;
     }).join('')}
-    <div class="section-foot" style="text-align:center;padding:16px">${state.accounts.length} account${state.accounts.length > 1 ? 's' : ''} · No limits</div>
     </div>`;
 }
 
@@ -412,7 +550,7 @@ function assetRow(a) {
 }
 function renderAssets(anim) {
   if (!state.assets.length) return `${nav('Assets', addBtn('add-asset'))}
-    <div class="empty ${anim ? 'stagger' : ''}"><div class="big-ico">${ICONS.assets}</div><h3>Add things you own</h3>
+    <div class="empty ${anim ? 'stagger' : ''}">${OWL('big')}<h3>Add things you own</h3>
     <p>Cars, property, stocks, business stakes, crypto, collectibles — anything with value. Choose which ones count toward your net worth.</p>
     <button class="btn" data-action="add-asset">Add Asset</button></div>`;
   const t = totals();
@@ -555,8 +693,31 @@ function readForm(root) {
   };
 }
 
-function accountForm(acc) {
-  const a = acc || { type: 'bank', currency: state.currency, balance: 0, name: '', institution: '' };
+function templatePicker() {
+  const groups = [...new Set(TEMPLATES.map(t => t.group))];
+  openSheet(`<div class="sheet-nav"><button class="nav-btn" data-action="close-sheet">Cancel</button><span class="ttl">Add Account</span><span style="width:60px"></span></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tplSearch" placeholder="Search banks, e-wallets, cards" autocomplete="off"></div>
+    <div class="section" style="margin-top:12px"><div class="card list">
+      <button class="row" data-action="pick-template" data-i="-1"><span class="ico" style="background:var(--tint)">${ICONS.plus}</span><div class="main"><div class="t">Custom Account</div><div class="s">Any bank, wallet, card or loan</div></div>${ICONS.chev}</button>
+    </div></div>
+    ${groups.map(g => `<div class="section tpl-group"><div class="section-head"><span>${g}</span></div><div class="tpl-grid">
+      ${TEMPLATES.map((t, i) => t.group !== g ? '' : `<button class="tpl" data-action="pick-template" data-i="${i}" data-q="${esc((t.name + ' ' + t.inst + ' ' + TYPES[t.type].label).toLowerCase())}">${badgeHTML(t)}<span>${esc(t.name)}</span></button>`).join('')}
+    </div></div>`).join('')}
+    <div class="empty tpl-none" hidden><p>No matches — use <b>Custom Account</b>.</p></div>`, {
+    mount: (root) => {
+      const q = root.querySelector('#tplSearch');
+      q.addEventListener('input', () => {
+        const v = q.value.trim().toLowerCase(); let any = false;
+        root.querySelectorAll('.tpl').forEach(b => { const ok = !v || b.dataset.q.includes(v); b.hidden = !ok; any ||= ok; });
+        root.querySelectorAll('.tpl-group').forEach(s => s.hidden = ![...s.querySelectorAll('.tpl')].some(b => !b.hidden));
+        root.querySelector('.tpl-none').hidden = any;
+      });
+    },
+  });
+}
+
+function accountForm(acc, preset) {
+  const a = acc || { type: preset?.type || 'bank', currency: state.currency, balance: 0, name: preset?.name || '', institution: preset?.inst || '', color: preset?.color, badge: preset?.badge };
   const liab = TYPES[a.type]?.liability;
   openSheet(`${sheetNav(acc ? 'Edit Account' : 'New Account', acc ? 'Done' : 'Add')}
     <div class="amount-wrap"><div class="cap" id="amtCap">${liab ? 'Amount Owed' : 'Current Balance'}</div>
@@ -573,8 +734,8 @@ function accountForm(acc) {
     save: (root) => {
       const f = readForm(root);
       if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the account a name'); return false; }
-      const rec = { id: acc?.id || uid(), name: f.name, type: f.type, currency: f.currency, balance: f.amount, institution: f.institution, createdAt: acc?.createdAt || Date.now(), updatedAt: Date.now() };
-      if (acc) Object.assign(acc, rec); else state.accounts.push(rec);
+      const rec = { id: acc?.id || uid(), name: f.name, type: f.type, currency: f.currency, balance: f.amount, institution: f.institution, color: a.color, badge: a.badge, createdAt: acc?.createdAt || Date.now(), updatedAt: Date.now() };
+      if (acc) Object.assign(acc, rec); else { state.accounts.push(rec); setTimeout(cheer, 350); }
       toast(acc ? 'Account updated' : 'Account added');
       return true;
     },
@@ -599,7 +760,7 @@ function assetForm(asset) {
       const f = readForm(root);
       if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the asset a name'); return false; }
       const rec = { id: asset?.id || uid(), name: f.name, category: f.type, currency: f.currency, value: f.amount, include: !!f.include, notes: f.notes, createdAt: asset?.createdAt || Date.now(), updatedAt: Date.now() };
-      if (asset) Object.assign(asset, rec); else state.assets.push(rec);
+      if (asset) Object.assign(asset, rec); else { state.assets.push(rec); setTimeout(cheer, 350); }
       toast(asset ? 'Asset updated' : 'Asset added');
       return true;
     },
@@ -620,11 +781,13 @@ function swapSheet(fn) {
 }
 const actions = {
   'add-menu': () => addMenu(),
-  'add-account': () => swapSheet(() => accountForm()),
+  'add-account': () => swapSheet(() => templatePicker()),
+  'pick-template': (el) => { const t = TEMPLATES[+el.dataset.i]; swapSheet(() => accountForm(null, t)); },
   'add-asset': () => swapSheet(() => assetForm()),
   'edit-account': (el) => { const a = state.accounts.find(x => x.id === el.dataset.id); if (a) swapSheet(() => accountForm(a)); },
   'edit-asset': (el) => { const a = state.assets.find(x => x.id === el.dataset.id); if (a) swapSheet(() => assetForm(a)); },
   'close-sheet': () => closeSheet(),
+  'acct-view': (el) => { state.acctView = el.dataset.v; animate.add('accounts'); commit(); },
   'save-sheet': () => { if (sheetCtx?.save && sheetCtx.save($('#sheetBody')) !== false) { closeSheet(); commit(); } },
   'delete-account': (el) => {
     const a = state.accounts.find(x => x.id === el.dataset.id);
@@ -700,7 +863,7 @@ function importData() {
         const d = JSON.parse(r.result);
         if (!Array.isArray(d.accounts) || !Array.isArray(d.assets)) throw new Error('bad');
         if (!confirm(`Replace current data with this backup (${d.accounts.length} accounts, ${d.assets.length} assets)?`)) return;
-        const keep = ['version', 'currency', 'usdRate', 'hidden', 'accounts', 'assets', 'history', 'installDismissed'];
+        const keep = ['version', 'currency', 'usdRate', 'hidden', 'acctView', 'accounts', 'assets', 'history', 'installDismissed'];
         state = Object.assign(defaults(), Object.fromEntries(keep.filter(k => k in d).map(k => [k, d[k]])));
         shownNet = null; animate.add(current); commit(); toast('Backup restored');
       } catch { toast('That file isn’t a Worth backup'); }
