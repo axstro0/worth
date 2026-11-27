@@ -108,7 +108,13 @@ const TEMPLATES = [
   T('Cash on Hand', 'cash', '#30B94D', null, 'Other', ''),
   T('Savings Jar', 'cash', '#34C759', null, 'Other', ''),
 ];
+const LOGO_FOR = { GCash: 'gcash', GInvest: 'gcash', GCredit: 'gcash', GoTyme: 'gotyme', SeaBank: 'seabank', Tonik: 'tonik', CIMB: 'cimb',
+  ShopeePay: 'shopee', SPayLater: 'shopee', GrabPay: 'grab', PayPal: 'paypal', BDO: 'bdo', 'BDO Credit Card': 'bdo', BPI: 'bpi', 'BPI Credit Card': 'bpi',
+  Metrobank: 'metrobank', 'Metrobank Credit Card': 'metrobank', Landbank: 'landbank', PNB: 'pnb', RCBC: 'rcbc', 'RCBC Credit Card': 'rcbc',
+  'China Bank': 'chinabank', Atome: 'atome', BillEase: 'billease', 'Home Credit': 'homecredit' };
+TEMPLATES.forEach(t => { t.logo = LOGO_FOR[t.name] || null; });
 const badgeHTML = (a) => {
+  if (a.logo) return `<span class="ico logo"><img src="icons/brands/${encodeURIComponent(a.logo)}.png" alt="" draggable="false"></span>`;
   const m = TYPES[a.type] || TYPES.bank;
   if (a.badge) {
     const fs = a.badge.length >= 3 ? 10 : a.badge.length === 2 ? 13 : 17;
@@ -118,23 +124,7 @@ const badgeHTML = (a) => {
 };
 
 /* ---------------- Mascot: Pip the owl ---------------- */
-const OWL = (cls = '') => `<div class="owl ${cls}" aria-hidden="true"><svg viewBox="0 0 120 120">
-  <ellipse class="owl-shadow" cx="60" cy="112" rx="28" ry="4"/>
-  <g class="owl-body">
-    <path d="M30 34 L36 14 L48 28 Z" fill="#6B4A2E"/><path d="M90 34 L84 14 L72 28 Z" fill="#6B4A2E"/>
-    <ellipse cx="60" cy="66" rx="34" ry="40" fill="#8A6142"/>
-    <ellipse cx="60" cy="78" rx="22" ry="25" fill="#E8D3B5"/>
-    <path d="M48 76q3 3 6 0M58 84q3 3 6 0M66 74q3 3 6 0M52 92q3 3 6 0M62 94q3 3 6 0" stroke="#C9AE8A" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <g class="owl-wing-l"><path d="M27 60 Q14 80 28 98 Q34 82 34 66 Z" fill="#6B4A2E"/></g>
-    <g class="owl-wing-r"><path d="M93 60 Q106 80 92 98 Q86 82 86 66 Z" fill="#6B4A2E"/></g>
-    <circle cx="45" cy="50" r="15" fill="#F7EBDA"/><circle cx="75" cy="50" r="15" fill="#F7EBDA"/>
-    <g class="owl-eyes"><circle cx="46" cy="51" r="8" fill="#1B1B1F"/><circle cx="74" cy="51" r="8" fill="#1B1B1F"/>
-      <circle cx="49" cy="48" r="2.6" fill="#fff"/><circle cx="77" cy="48" r="2.6" fill="#fff"/></g>
-    <g class="owl-lids"><rect x="30" y="35" width="30" height="31" rx="15" fill="#8A6142"/><rect x="60" y="35" width="30" height="31" rx="15" fill="#8A6142"/></g>
-    <path d="M55 60 L65 60 L60 69 Z" fill="#F5A524"/>
-    <circle cx="35" cy="64" r="4" fill="#F28B82" opacity=".55"/><circle cx="85" cy="64" r="4" fill="#F28B82" opacity=".55"/>
-    <path d="M50 105 l-3 5M54 105 v6M58 105 l3 5M66 105 l-3 5M70 105 v6M74 105 l3 5" stroke="#F5A524" stroke-width="3" stroke-linecap="round"/>
-  </g></svg></div>`;
+const OWL = (cls = '') => `<div class="owl ${cls}" aria-hidden="true"><span class="owl-shadow"></span><img class="owl-img" src="img/pip.png" alt="" draggable="false"></div>`;
 function cheer() {
   document.querySelectorAll('.owl').forEach(o => { o.classList.remove('happy'); void o.offsetWidth; o.classList.add('happy'); });
   const colors = ['#34C759', '#0A84FF', '#FF9F0A', '#BF5AF2', '#FF375F', '#FFD60A'];
@@ -237,19 +227,27 @@ const isStandalone = window.navigator.standalone === true || matchMedia('(displa
 
 /* ---------------- Tabs & views ---------------- */
 const TABS = [
-  { id: 'overview', label: 'Home', color: '#0A84FF', render: renderOverview },
-  { id: 'accounts', label: 'Accounts', color: '#0F9D8A', render: renderAccounts },
-  { id: 'assets', label: 'Assets', color: '#F08C00', render: renderAssets },
-  { id: 'settings', label: 'Settings', color: '#8E5CF6', render: renderSettings },
+  { id: 'overview', label: 'Home', color: '#5B6CFF', render: renderOverview },
+  { id: 'accounts', label: 'Accounts', color: '#0FA896', render: renderAccounts },
+  { id: 'assets', label: 'Assets', color: '#F59E0B', render: renderAssets },
+  { id: 'settings', label: 'Settings', color: '#8B5CF6', render: renderSettings },
 ];
 let current = (() => { try { return localStorage.getItem('worth.tab') || 'overview'; } catch { return 'overview'; } })();
 if (!TABS.find(t => t.id === current)) current = 'overview';
 const animate = new Set(TABS.map(t => t.id)); // views that should play entrance animations on next render
 
 function buildShell() {
-  $('#views').innerHTML = TABS.map(t => `<div class="view" id="v-${t.id}"></div>`).join('');
+  $('#views').innerHTML = TABS.map(t => `<div class="view" id="v-${t.id}" style="--accent:${t.color}"></div>`).join('');
+  $('#app').insertAdjacentHTML('beforeend', `<div class="pop-scrim" id="popScrim" data-action="menu-close"></div>
+    <div class="pop-menu" id="popMenu" role="menu">
+      ${[['add-account', 'bank', 'Add account', 'GCash, banks, cards, loans', '#12B5A0'],
+         ['add-asset', 'assets', 'Add asset', 'Car, property, stocks, business', '#F59E0B'],
+         ['quick-update', 'swap', 'Update balances', 'Edit every balance at once', '#5B6CFF'],
+         ['export', 'download', 'Back up data', 'Save a copy to Files', '#8B5CF6']]
+        .map(([a, ic, t, sub, c], i) => `<button class="pm-item" data-action="${a}" style="--c:${c};--i:${i}"><span class="pm-ico">${ICONS[ic]}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}
+    </div>`);
   $('#tabbar').innerHTML = `<span class="tab-ind" id="tabInd"></span>` + TABS.map(t => `<button class="tab" data-tab="${t.id}" style="--c:${t.color}"><span class="tab-ico">${ICONS[t.id]}</span><span>${t.label}</span></button>`).join('')
-    + `<button class="tab tab-add" data-action="add-menu" aria-label="Add">${ICONS.plus}<span>Add</span></button>`;
+    + `<button class="tab tab-add" data-action="add-menu" aria-label="Add"><span class="add-orb">${ICONS.plus}</span><span>Add</span></button>`;
   addEventListener('resize', moveInd);
   for (const t of TABS) {
     const v = $('#v-' + t.id);
@@ -294,10 +292,11 @@ function renderView(id) {
 }
 function renderAll() { TABS.forEach(t => renderView(t.id)); }
 
-const nav = (title, right = '', left = '') => `
+const nav = (title, right = '', left = '') => `<div class="aurora"></div>
   <header class="nav"><div class="nav-inner"><div>${left}</div><div>${right}</div></div><div class="nav-title">${title}</div></header>
   <h1 class="large-title">${title}</h1>`;
-const addBtn = (action) => `<button class="nav-btn round" data-action="${action}" aria-label="Add">${ICONS.plus}</button>`;
+const addBtn = (action) => `<button class="nav-btn round tinted" data-action="${action === 'add-menu' ? 'add-menu' : action}" aria-label="Add">${ICONS.plus}</button>`;
+const eyeBtn = () => `<button class="nav-btn round tinted" data-action="toggle-hidden" aria-label="Hide balances">${state.hidden ? ICONS.eyeoff : ICONS.eye}</button>`;
 const segHTML = (name, options, value, cls = '') => `
   <div class="seg ${cls}" data-seg="${name}">
     <span class="thumb"></span>
@@ -357,8 +356,8 @@ function renderOverview(anim) {
       ${topList()}
     </div>`;
   }
-  return `${nav('Net Worth', addBtn('add-menu'))}
-    <div class="hero ${anim ? '' : 'no-sheen'}">
+  return `${nav('Net Worth', eyeBtn() + ' ' + addBtn('add-menu'))}<p class="subtitle">Everything you own, in one place</p>
+    <div class="hero ${anim ? '' : 'no-sheen'}">${OWL('hero-owl')}
       <div class="hero-top"><span class="hero-label">Total Net Worth</span>${eye}</div>
       <div class="hero-value num" id="heroVal">${money(shownNet ?? t.net)}</div>
       <div>${pill}</div>
@@ -500,7 +499,7 @@ function weekBars() {
     let v = null; for (const p of h) { if (p.d <= k) v = p.v; else break; }
     out.push({ k, v, l: d.toLocaleDateString(undefined, { weekday: 'narrow' }), today: i === 0 });
   }
-  const vals = out.map(o => o.v).filter(v => v != null), lo = Math.min(...vals, 0), hi = Math.max(...vals, 1);
+  const vals = out.map(o => o.v).filter(v => v != null), mn = Math.min(...vals), mx = Math.max(...vals), lo = mn - (mx - mn || Math.abs(mx) || 1) * .6, hi = mx;
   return `<div class="week">${out.map((o, i) => `<div class="wk ${o.today ? 'today' : ''}"><i style="--h:${o.v == null ? 6 : Math.max(10, (o.v - lo) / ((hi - lo) || 1) * 100)}%;animation-delay:${i * 50}ms"></i><span>${o.l}</span></div>`).join('')}</div>`;
 }
 function renderAccounts(anim) {
@@ -544,7 +543,7 @@ function assetRow(a) {
   return `<div class="row ${a.include ? '' : 'excluded'}" data-action="edit-asset" data-id="${a.id}" role="button">
     <span class="ico" style="background:${m.color}">${ICONS[m.icon]}</span>
     <div class="main"><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>
-    <div class="v num">${state.hidden ? moneyRaw(0, a.currency) : fmtIn(+a.value || 0, a.currency, { compact: (+a.value || 0) >= 1e6 })}</div>
+    <div class="v num">${state.hidden ? moneyRaw(0, a.currency) : fmtIn(+a.value || 0, a.currency, { compact: (+a.value || 0) >= 1e5 })}</div>
     <button class="switch ${a.include ? 'on' : ''}" data-action="toggle-include" data-id="${a.id}" aria-label="Include in net worth" aria-pressed="${!!a.include}"></button>
   </div>`;
 }
@@ -598,6 +597,7 @@ function renderSettings(anim) {
 let sheetCtx = null;
 function openSheet(html, ctx) {
   sheetCtx = ctx || {};
+  $('#sheet').style.setProperty('--accent', (TABS.find(t => t.id === current) || TABS[0]).color);
   $('#sheetBody').innerHTML = html;
   $('#sheetBody').scrollTop = 0;
   $('#sheet').style.transform = '';
@@ -717,7 +717,7 @@ function templatePicker() {
 }
 
 function accountForm(acc, preset) {
-  const a = acc || { type: preset?.type || 'bank', currency: state.currency, balance: 0, name: preset?.name || '', institution: preset?.inst || '', color: preset?.color, badge: preset?.badge };
+  const a = acc || { type: preset?.type || 'bank', currency: state.currency, balance: 0, name: preset?.name || '', institution: preset?.inst || '', color: preset?.color, badge: preset?.badge, logo: preset?.logo };
   const liab = TYPES[a.type]?.liability;
   openSheet(`${sheetNav(acc ? 'Edit Account' : 'New Account', acc ? 'Done' : 'Add')}
     <div class="amount-wrap"><div class="cap" id="amtCap">${liab ? 'Amount Owed' : 'Current Balance'}</div>
@@ -734,7 +734,7 @@ function accountForm(acc, preset) {
     save: (root) => {
       const f = readForm(root);
       if (!f.name) { root.querySelector('#f-name').focus(); toast('Give the account a name'); return false; }
-      const rec = { id: acc?.id || uid(), name: f.name, type: f.type, currency: f.currency, balance: f.amount, institution: f.institution, color: a.color, badge: a.badge, createdAt: acc?.createdAt || Date.now(), updatedAt: Date.now() };
+      const rec = { id: acc?.id || uid(), name: f.name, type: f.type, currency: f.currency, balance: f.amount, institution: f.institution, color: a.color, badge: a.badge, logo: a.logo || null, createdAt: acc?.createdAt || Date.now(), updatedAt: Date.now() };
       if (acc) Object.assign(acc, rec); else { state.accounts.push(rec); setTimeout(cheer, 350); }
       toast(acc ? 'Account updated' : 'Account added');
       return true;
@@ -774,13 +774,42 @@ function addMenu() {
     </div></div>`);
 }
 
+function toggleMenu(force) {
+  const open = force ?? !document.body.classList.contains('menu-open');
+  document.body.classList.toggle('menu-open', open);
+}
+function quickUpdate() {
+  if (!state.accounts.length) { toast('Add an account first'); return; }
+  openSheet(`${sheetNav('Update Balances', 'Save')}
+    <p class="hint" style="padding:0 20px 4px">Type today’s balance for each account. Unchanged ones stay as they are.</p>
+    <div class="section" style="margin-top:8px"><div class="card list">
+      ${state.accounts.map(a => `<label class="row qu"><span>${badgeHTML(a)}</span>
+        <div class="main"><div class="t">${esc(a.name)}</div><div class="s">${TYPES[a.type]?.liability ? 'Owed' : 'Balance'} · ${a.currency}</div></div>
+        <span class="qu-sym">${SYM[a.currency]}</span><input class="qu-in num" data-id="${a.id}" inputmode="decimal" value="${numForInput(+a.balance)}" placeholder="0"></label>`).join('')}
+    </div></div>`, {
+    mount: (root) => root.querySelectorAll('.qu-in').forEach(i => i.addEventListener('input', () => { i.value = fmtTyping(i.value); })),
+    save: (root) => {
+      let n = 0;
+      root.querySelectorAll('.qu-in').forEach(i => {
+        const a = state.accounts.find(x => x.id === i.dataset.id), v = parseAmt(i.value);
+        if (a && v !== +a.balance) { a.balance = v; a.updatedAt = Date.now(); n++; }
+      });
+      toast(n ? `Updated ${n} balance${n > 1 ? 's' : ''}` : 'No changes');
+      if (n) setTimeout(cheer, 350);
+      return true;
+    },
+  });
+}
+
 /* ---------------- Actions ---------------- */
 function commit() { save(); renderAll(); }
 function swapSheet(fn) {
   if (document.body.classList.contains('sheet-open')) { closeSheet(); setTimeout(fn, 280); } else fn();
 }
 const actions = {
-  'add-menu': () => addMenu(),
+  'add-menu': () => toggleMenu(),
+  'menu-close': () => toggleMenu(false),
+  'quick-update': () => swapSheet(() => quickUpdate()),
   'add-account': () => swapSheet(() => templatePicker()),
   'pick-template': (el) => { const t = TEMPLATES[+el.dataset.i]; swapSheet(() => accountForm(null, t)); },
   'add-asset': () => swapSheet(() => assetForm()),
@@ -826,7 +855,11 @@ document.addEventListener('click', (e) => {
     return;
   }
   const el = e.target.closest('[data-action]');
-  if (el && actions[el.dataset.action]) { e.stopPropagation(); actions[el.dataset.action](el); }
+  if (el && actions[el.dataset.action]) {
+    e.stopPropagation();
+    if (el.closest('#popMenu')) toggleMenu(false);
+    actions[el.dataset.action](el);
+  }
 });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'rate') {
